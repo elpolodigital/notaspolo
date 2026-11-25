@@ -2,7 +2,7 @@
 // Sigue los pasos del README para obtener estos valores.
 const CONFIG = {
   // URL de la aplicación web de Apps Script (termina en /exec)
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwngG4xWEI6Zn5r5Dhaki0mVSjUOO_OKfdw_zK-u8oVe8OrYnSDI_gU_QC8QCRWTpQ/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw8MIvn7rAb43TXC_YHAxvRE2zJ7AUPZYojn3fpLgveHWSVhFvHQCDOowIuu_qpJRVELA/exec",
   // Debe ser EXACTAMENTE igual al TOKEN de google-apps-script.gs
   TOKEN: "polodulce",
   // Página de los juegos (otro repositorio). La zona «Juegos» la muestra dentro de un marco y ofrece abrirla en otra pestaña.
