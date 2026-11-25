@@ -1,0 +1,12 @@
+{
+  "name": "Polo AI · Sin internet",
+  "short_name": "Polo Offline",
+  "start_url": "sin-internet.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#4a2685",
+  "theme_color": "#4a2685",
+  "icons": [
+    { "src": "imagenes/perfil.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any" }
+  ]
+}

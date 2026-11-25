@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="app-version" content="73" />
+  <meta name="theme-color" content="#4a2685" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Polo AI" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest-principal.json" />
+  <link rel="icon" href="imagenes/perfil.webp?v=59" type="image/webp" sizes="any" />
+  <link rel="shortcut icon" href="imagenes/perfil.webp?v=59" type="image/webp" />
+  <link rel="apple-touch-icon" href="imagenes/perfil.webp?v=59" />
+  <link rel="preconnect" href="https://accounts.google.com" />
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <title>Polo AI</title>
+  <link rel="stylesheet" href="styles.css?v=119" />
+</head>
+<body>
+  <!-- Botón de tres rayas (esquina superior izquierda) -->
+  <button id="btn-menu-lateral" class="btn-hamburguesa" type="button"
+          aria-label="Abrir menú lateral" aria-controls="barra-lateral" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+
+  <!-- Pantallas múltiples (como las pestañas del navegador): hasta 10 a la vez -->
+  <button id="btn-pantallas" class="btn-pantallas" type="button"
+          aria-label="Pantallas abiertas" aria-controls="panel-pantallas" title="Pantallas abiertas">
+    <span id="pt-insignia" class="pt-icono">1</span>
+  </button>
+  <div id="pt-marcos" class="pt-marcos" hidden></div>
+  <div id="panel-pantallas" class="panel-pantallas" hidden>
+    <div class="pt-caja" role="dialog" aria-modal="true" aria-labelledby="pt-titulo">
+      <div class="pt-cabecera">
+        <h2 id="pt-titulo">Pantallas <span id="pt-contador"></span></h2>
+        <button id="pt-cerrar" class="pt-cerrar" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="pt-lista" class="pt-lista"></div>
+      <button id="pt-nueva" class="pt-nueva" type="button">+ Nueva pantalla</button>
+      <p class="pt-nota">Cada pantalla funciona por separado. Guarda de una en una y espera la confirmación antes de pasar a otra.</p>
+    </div>
+  </div>
+
+  <!-- Barra lateral con inicio de sesión -->
+  <div id="fondo-lateral" class="fondo-lateral" hidden></div>
+  <aside id="barra-lateral" class="barra-lateral" aria-label="Menú lateral" aria-hidden="true">
+    <div class="lateral-cabecera">
+      <span class="lateral-marca">
+        <img src="imagenes/perfil.webp" alt="" width="32" height="32" decoding="async" />
+        <strong>Polo AI</strong>
+      </span>
+      <button id="lateral-cerrar" class="lateral-cerrar" type="button" aria-label="Cerrar menú">&times;</button>
+    </div>
+
+    <h2 class="lateral-titulo">Cuenta</h2>
+
+    <!-- Sin sesión -->
+    <div id="cuenta-sin-sesion">
+      <p class="lateral-texto">Inicia sesión con tu cuenta de Google.</p>
+      <div id="google-boton"></div>
+      <p id="google-aviso" class="lateral-aviso" hidden></p>
+    </div>
+
+    <!-- Con sesión -->
+    <div id="cuenta-con-sesion" hidden>
+      <div class="cuenta-perfil">
+        <img id="cuenta-foto" class="cuenta-foto" alt="" referrerpolicy="no-referrer" hidden />
+        <div class="cuenta-datos">
+          <strong id="cuenta-nombre"></strong>
+          <span id="cuenta-correo"></span>
+        </div>
+      </div>
+      <p id="cuenta-nota" class="cuenta-nota"></p>
+      <button id="cuenta-salir" class="btn-salir" type="button">Cerrar sesión</button>
+      <button id="cuenta-dispositivos" class="btn-salir btn-dispositivos" type="button" hidden>Dispositivos con sesión guardada</button>
+      <div id="disp-panel" class="disp-panel" hidden>
+        <p id="disp-estado" class="disp-estado"></p>
+        <ul id="disp-lista" class="disp-lista"></ul>
+        <button id="disp-todas" class="btn-salir disp-todas" type="button">Cerrar sesión en todos</button>
+      </div>
+    </div>
+
+    <!-- Herramientas -->
+    <hr class="lateral-separador" />
+    <!-- Juegos: abre directo la página de juegos en otra pestaña/ventana (la dirección sale de CONFIG.JUEGOS_URL) -->
+    <a id="btn-juegos" class="btn-lateral-notas btn-lateral-juegos" href="#" target="_blank" rel="noopener noreferrer"
+       style="text-decoration:none">
+      <span class="btn-lateral-icono" aria-hidden="true">&#127918;</span>
+      <span>Juegos</span>
+    </a>
+    <button id="btn-galeria" class="btn-lateral-notas btn-lateral-galeria" type="button">
+      <span class="btn-lateral-icono" aria-hidden="true">&#128247;</span>
+      <span>Galería</span>
+    </button>
+    <!-- Versión sin internet: guarda notas en este dispositivo y las sube al volver el internet -->
+    <a id="btn-sin-internet" class="btn-lateral-notas" href="sin-internet.html"
+       style="text-decoration:none;margin-top:10px">
+      <span class="btn-lateral-icono" aria-hidden="true">&#128244;</span>
+      <span>Sin internet</span>
+    </a>
+    <!-- Instalar la app en la pantalla de inicio del celular -->
+    <button id="btn-instalar" class="btn-lateral-notas btn-lateral-instalar" type="button" hidden>
+      <span class="btn-lateral-icono" aria-hidden="true">&#128242;</span>
+      <span>Añadir a pantalla de inicio</span>
+    </button>
+    <p id="instalar-ayuda" class="lateral-instalar-ayuda" hidden></p>
+  </aside>
+
+  <!-- Panel grande de Proyectos. Los proyectos viven en la hoja «Proyectos» de Google Sheets
+       y sus imágenes se suben a imgbb desde el Apps Script -->
+  <div id="panel-proyectos" class="panel-notas" hidden>
+    <div class="notas-caja proyectos-caja" role="dialog" aria-modal="true" aria-labelledby="proy-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#9729;&#65039;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#127769;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+        <span class="decor decor-6">&#128153;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="proy-titulo">Proyectos</h2>
+        <div class="notas-cab-botones">
+          <button id="proy-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer los proyectos de Google Sheets" aria-label="Actualizar proyectos">&#8635;</button>
+          <button id="proy-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar proyectos">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="proy-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tus proyectos.</p>
+          <button id="proy-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="proy-contenido">
+          <p id="proy-estado-lista" class="notas-estado proy-estado-lista"></p>
+          <!-- Cuadrícula de recuadros 1:1 (el primero sirve para agregar un proyecto) -->
+          <div id="proy-grid" class="proy-grid"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para crear o editar un proyecto -->
+      <div id="proy-form" class="notas-nueva proy-form modo-editar" hidden>
+        <h3 id="proy-form-titulo" class="notas-form-titulo">Nuevo proyecto</h3>
+        <div class="proy-form-cuerpo">
+          <div class="proy-imagen-col">
+            <div id="proy-vista" class="proy-vista"></div>
+            <div class="proy-imagen-botones">
+              <button id="proy-elegir-img" class="notas-btn notas-btn-sec" type="button">Elegir imagen</button>
+              <button id="proy-quitar-img" class="notas-btn notas-btn-sec" type="button" hidden>Quitar imagen</button>
+            </div>
+            <input id="proy-archivo" type="file" accept="image/*" hidden />
+          </div>
+          <div class="proy-datos-col">
+            <label class="notas-campo">
+              <span>Nombre</span>
+              <input id="proy-nombre" type="text" maxlength="120" placeholder="Nombre del proyecto" autocomplete="off" />
+            </label>
+            <label class="notas-campo">
+              <span>Fecha y hora</span>
+              <input id="proy-fecha" type="datetime-local" />
+            </label>
+            <label class="notas-campo">
+              <span>Descripción</span>
+              <textarea id="proy-descripcion" rows="4" maxlength="5000" placeholder="Describe el proyecto…"></textarea>
+            </label>
+            <label class="notas-campo">
+              <span>Links (uno por línea)</span>
+              <textarea id="proy-links" rows="3" maxlength="3000" placeholder="https://…"></textarea>
+            </label>
+            <div id="proy-links-vista" class="proy-links-vista"></div>
+          </div>
+        </div>
+        <div class="notas-fila">
+          <button id="proy-guardar" class="notas-btn" type="button">Guardar proyecto</button>
+          <button id="proy-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="proy-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="proy-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel grande de Galería. Las imágenes viven en la hoja «Galeria» de Google Sheets
+       (Imagen | Descripcion | Etiqueta) y se suben a imgbb desde el Apps Script -->
+  <div id="panel-galeria" class="panel-notas" hidden>
+    <div class="notas-caja proyectos-caja" role="dialog" aria-modal="true" aria-labelledby="gal-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#9729;&#65039;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#127769;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+        <span class="decor decor-6">&#128153;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="gal-titulo">Galería</h2>
+        <div class="notas-cab-botones">
+          <button id="gal-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer la galería de Google Sheets" aria-label="Actualizar galería">&#8635;</button>
+          <button id="gal-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar galería">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="gal-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tu galería.</p>
+          <button id="gal-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="gal-contenido">
+          <!-- Filtro por etiqueta -->
+          <div id="gal-filtros" class="gal-filtros" role="group" aria-label="Filtrar por etiqueta"></div>
+          <!-- Subir varias imágenes de una vez (hasta 50 por tanda), todas con la misma etiqueta -->
+          <div class="gal-lote">
+            <label class="gal-lote-etiqueta">
+              <span>Etiqueta:</span>
+              <select id="gal-etiqueta-lote" aria-label="Etiqueta para las imágenes que subas"></select>
+            </label>
+            <button id="gal-subir-varias" class="notas-btn notas-btn-sec" type="button">&#128444;&#65039; Subir varias (hasta 50)</button>
+            <input id="gal-archivo-varias" type="file" accept="image/*" multiple hidden />
+          </div>
+          <div id="gal-lote-barra" class="gal-lote-barra" hidden><div id="gal-lote-relleno" class="gal-lote-relleno"></div></div>
+          <p id="gal-estado-lista" class="notas-estado proy-estado-lista"></p>
+          <!-- Cuadrícula de recuadros 1:1 (el primero sirve para agregar una imagen) -->
+          <div id="gal-grid" class="proy-grid"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar una imagen -->
+      <div id="gal-form" class="notas-nueva proy-form modo-editar" hidden>
+        <h3 id="gal-form-titulo" class="notas-form-titulo">Nueva imagen</h3>
+        <div class="proy-form-cuerpo">
+          <div class="proy-imagen-col">
+            <div id="gal-vista" class="proy-vista"></div>
+            <div class="proy-imagen-botones">
+              <button id="gal-elegir-img" class="notas-btn notas-btn-sec" type="button">Elegir imagen</button>
+              <button id="gal-tomar-foto" class="notas-btn notas-btn-sec" type="button">Tomar foto</button>
+            </div>
+            <input id="gal-archivo" type="file" accept="image/*" multiple hidden />
+            <input id="gal-archivo-camara" type="file" accept="image/*" capture="environment" hidden />
+          </div>
+          <div class="proy-datos-col">
+            <label class="notas-campo">
+              <span>Etiqueta</span>
+              <select id="gal-etiqueta"></select>
+            </label>
+            <label class="notas-campo">
+              <span>Descripción (opcional)</span>
+              <textarea id="gal-descripcion" rows="4" maxlength="2000" placeholder="Describe la imagen…"></textarea>
+            </label>
+          </div>
+        </div>
+        <div class="notas-fila">
+          <button id="gal-guardar" class="notas-btn" type="button">Guardar imagen</button>
+          <button id="gal-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="gal-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="gal-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="encabezado">
+    <h1>Polo AI</h1>
+    <!-- Tareas por Terminar a la vista: las notas de esa zona, en fila de izquierda a derecha (se llena en app.js; solo en el menú principal) -->
+    <section id="inicio-tareas" class="inicio-tareas" aria-label="Tareas por terminar" hidden>
+      <p class="inicio-tareas-titulo">&#9203; Tareas por Terminar</p>
+      <div id="inicio-tareas-fila" class="inicio-tareas-fila"></div>
+    </section>
+    <!-- Botones cuadrados con emoji. Orden: Calendario, Notas, Deudas, Bazar, Ejercicio, Diario, Pendientes, Trabajo, Información Primordial, Comandos. Arriba de todos va el botón grande «Día de Hoy».
+         Cada botón abre su propia sección (Ejercicio y Diario con su propio calendario). -->
+    <nav class="menu" aria-label="Secciones">
+      <!-- Fila superior: dos botones cuadrados iguales, que juntos ocupan el mismo ancho que «Día de Hoy».
+           Izquierda: Notas (las más importantes). Derecha: Tareas por Terminar (todos los pendientes de todas las zonas). -->
+      <div class="menu-superior">
+        <button id="btn-menu-notas-imp" class="btn-menu btn-menu-grande" type="button" data-seccion="seccion-notas-imp">
+          <span class="btn-menu-icono" aria-hidden="true">&#128204;</span><span class="btn-menu-texto">Notas</span>
+        </button>
+        <button id="btn-menu-tareas-pend" class="btn-menu btn-menu-grande" type="button" data-seccion="seccion-tareas-pend">
+          <span class="btn-menu-icono" aria-hidden="true">&#9203;</span><span class="btn-menu-texto">Tareas por Terminar</span>
+        </button>
+      </div>
+      <!-- Los 3 botones grandes van SIEMPRE en fila (izquierda a derecha) -->
+      <div class="menu-tres">
+      <button id="btn-menu-hoy" class="btn-menu btn-menu-hoy" type="button" data-seccion="seccion-hoy">
+        <span class="btn-menu-icono" aria-hidden="true">&#9728;&#65039;</span><span class="btn-menu-texto">Día de Hoy</span>
+      </button>
+      <!-- Botón grande «Empresas/Proyectos»: igual que «Día de Hoy», justo debajo. Abre la sección Empresas/Proyectos. -->
+      <button id="btn-menu-empresas" class="btn-menu btn-menu-hoy btn-menu-empresas" type="button" data-seccion="seccion-empresas">
+        <span class="btn-menu-icono" aria-hidden="true">&#127970;</span><span class="btn-menu-texto">Empresas/Proyectos</span>
+      </button>
+      <!-- Botón grande «Tareas Obligatorias Diarias»: igual que los dos de arriba. Abre un notario de tareas fijas. -->
+      <button id="btn-menu-tareas" class="btn-menu btn-menu-hoy btn-menu-tareas" type="button" data-seccion="seccion-tareas">
+        <span class="btn-menu-icono" aria-hidden="true">&#128203;</span><span class="btn-menu-texto">Tareas Obligatorias Diarias</span>
+      </button>
+      </div>
+      <!-- Los 10 botones: 5 a la izquierda (Calendario → Ejercicio) y 5 a la derecha (Diario → Comandos). En PC, dentro de una zona
+           se muestran como columnas en las paredes exteriores de la zona. -->
+      <div class="menu-izq">
+      <button class="btn-menu" type="button" data-seccion="calendario">
+        <span class="btn-menu-icono" aria-hidden="true">&#128197;</span><span class="btn-menu-texto">Calendario</span>
+      </button>
+      <button id="btn-menu-notas" class="btn-menu" type="button" data-seccion="seccion-notas">
+        <span class="btn-menu-icono" aria-hidden="true">&#128221;</span><span class="btn-menu-texto">Revisar Notas</span>
+      </button>
+      <button id="btn-menu-deudas" class="btn-menu" type="button" data-seccion="seccion-deudas">
+        <span class="btn-menu-icono" aria-hidden="true">&#128176;</span><span class="btn-menu-texto">Deudas</span>
+      </button>
+      <button id="btn-menu-bazar" class="btn-menu" type="button" data-seccion="seccion-bazar">
+        <span class="btn-menu-icono" aria-hidden="true">&#128717;&#65039;</span><span class="btn-menu-texto">Bazar</span>
+      </button>
+      <button id="btn-menu-ejercicio" class="btn-menu" type="button" data-seccion="seccion-ejercicio">
+        <span class="btn-menu-icono" aria-hidden="true">&#128170;</span><span class="btn-menu-texto">Ejercicio</span>
+      </button>
+      </div>
+      <div class="menu-der">
+      <button id="btn-menu-diario" class="btn-menu" type="button" data-seccion="seccion-diario">
+        <span class="btn-menu-icono" aria-hidden="true">&#128211;</span><span class="btn-menu-texto">Diario</span>
+      </button>
+      <button class="btn-menu" type="button" data-seccion="actividades">
+        <span class="btn-menu-icono" aria-hidden="true">&#127919;</span><span class="btn-menu-texto">Pendientes</span>
+      </button>
+      <button class="btn-menu" type="button" data-seccion="trabajo">
+        <span class="btn-menu-icono" aria-hidden="true">&#128188;</span><span class="btn-menu-texto">Trabajo</span>
+      </button>
+      <button id="btn-menu-informacion" class="btn-menu" type="button" data-seccion="seccion-informacion">
+        <span class="btn-menu-icono" aria-hidden="true">&#11088;</span><span class="btn-menu-texto">Información Primordial</span>
+      </button>
+      <button id="btn-menu-comandos" class="btn-menu" type="button" data-seccion="seccion-comandos">
+        <span class="btn-menu-icono" aria-hidden="true">&#127897;</span><span class="btn-menu-texto">Comandos</span>
+      </button>
+      <button id="btn-menu-guiones" class="btn-menu" type="button" data-seccion="seccion-guiones">
+        <span class="btn-menu-icono" aria-hidden="true">&#127916;</span><span class="btn-menu-texto">Guiones</span>
+      </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Aparece cuando hay una zona abierta (el menú de botones se oculta) -->
+    <button id="btn-volver-menu" class="btn-volver-menu" type="button" hidden>&#8249; Menú principal</button>
+    <p id="inicio" class="mensaje-inicio">Elige una sección para comenzar.</p>
+
+    <!-- TAREAS OBLIGATORIAS DIARIAS -->
+    <section id="seccion-tareas" class="seccion seccion-pagina" hidden>
+  <div id="panel-tareas" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja" role="dialog" aria-modal="true" aria-labelledby="td-titulo">
+      <header class="notas-cabecera">
+        <h2 id="td-titulo">&#128203; Tareas Obligatorias Diarias</h2>
+        <div class="notas-cab-botones">
+          <button id="td-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer las tareas de Google Sheets" aria-label="Actualizar tareas">&#8635;</button>
+        </div>
+      </header>
+      <div class="notas-cuerpo">
+        <div id="td-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tus tareas.</p>
+          <button id="td-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+        <div id="td-contenido">
+          <div id="td-fijo" class="td-fijo"></div>
+          <div class="td-nueva">
+            <input id="td-nuevo" type="text" maxlength="300" autocomplete="off" placeholder="Escribe una tarea obligatoria…" aria-label="Nueva tarea obligatoria diaria" />
+            <input id="td-hora-nueva" class="td-hora-campo" type="time" aria-label="Horario (opcional)" title="Horario (opcional)" />
+            <select id="td-alarma-nueva" aria-label="Alarma" title="Dónde llega la notificación (solo si pones horario)"></select>
+            <button id="td-agregar" class="notas-btn" type="button">+ Agregar</button>
+          </div>
+          <div class="td-alarmas-barra">
+            <button id="td-activar" class="notas-btn td-btn-sec" type="button">🔔 Activar avisos en este dispositivo</button>
+            <label class="td-pantalla"><input id="td-pantalla" type="checkbox" /> Mantener la pantalla encendida</label>
+          </div>
+          <p id="td-alarmas-info" class="td-info">Recibes una notificación con la flor de loto a la hora de cada tarea. Toca «Activar avisos» una vez en cada dispositivo.</p>
+          <p id="td-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="td-grid" class="td-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- CALENDARIO -->
+    <section id="calendario" class="seccion" hidden>
+      <div class="cal-controles">
+        <button id="cal-anterior" class="btn-cal" aria-label="Mes anterior">&#8249;</button>
+        <select id="cal-mes" aria-label="Mes"></select>
+        <select id="cal-anio" aria-label="Año"></select>
+        <button id="cal-siguiente" class="btn-cal" aria-label="Mes siguiente">&#8250;</button>
+        <button id="cal-hoy" class="btn-cal btn-hoy">Hoy</button>
+        <button id="cal-actualizar" class="btn-cal" title="Volver a leer los datos de Google Sheets" aria-label="Actualizar datos">&#8635;</button>
+      </div>
+
+      <p id="cal-estado" class="cal-estado" hidden></p>
+
+      <div id="cal-cuadricula" class="cal-cuadricula" role="grid"></div>
+
+      <!-- Página del día (se ve como la del Diario): recuadros con las notas del día + botón «Descripción del día» -->
+      <div id="dia-popover" class="notas-submenu cal-dia-vista" role="dialog" aria-labelledby="pop-titulo" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="pop-cerrar" class="notas-btn notas-btn-sec" type="button">&#8249; Volver</button>
+          <h3 id="pop-titulo"></h3>
+        </header>
+        <div class="notas-sub-cuerpo">
+
+        <!-- Color del día: pinta el recuadro del día en el calendario y el fondo de este panel -->
+        <div id="pop-color" class="pop-color">
+          <div class="pop-color-fila">
+            <span class="pop-color-titulo">Color del día</span>
+            <div id="pop-colores" class="notas-colores" role="radiogroup" aria-label="Color del día"></div>
+            <button id="pop-mas-colores" class="pop-color-enlace" type="button" aria-expanded="false">Más colores ▾</button>
+            <button id="pop-color-quitar" class="pop-color-enlace" type="button" hidden>Quitar color</button>
+            <span id="pop-color-estado" class="pop-estado"></span>
+          </div>
+          <div id="pop-paleta" class="notas-paleta" hidden>
+            <div id="pop-paleta-familias"></div>
+            <label id="pop-personal" class="notas-personal">
+              <input id="pop-color-personal" type="color" value="#ffffff" aria-label="Elegir cualquier color" />
+              <span>Elegir cualquier otro color</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="pop-secciones" class="cal-dia-cuerpo">
+          <!-- Botón largo (4 veces su alto): aquí se ve el texto corto del día (Día de bazar, Día de descanso…) -->
+          <button id="cal-desc-dia" class="cal-desc-dia vacia" type="button" aria-label="Descripción del día: escribir o modificar">
+            <span class="cal-desc-titulo">Descripción del día</span>
+            <span id="cal-desc-texto" class="cal-desc-texto">Toca para escribir…</span>
+          </button>
+          <p id="cal-dia-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="cal-chips" class="ej-chips"></div>
+        </div>
+        </div>
+
+        <!-- Ventana para escribir la descripción del día o para agregar / editar un pendiente o anotación -->
+        <div id="cal-form" class="notas-nueva modo-editar" hidden>
+          <h3 id="cal-form-titulo" class="notas-form-titulo">Descripción del día</h3>
+          <label id="cal-tipo-campo" class="notas-campo" hidden>
+            <span>Tipo</span>
+            <select id="cal-tipo">
+              <option value="actividades">Pendiente</option>
+              <option value="anotaciones">Anotación</option>
+            </select>
+          </label>
+          <label id="cal-tambien-campo" class="notas-campo" hidden>
+            <span>Anotar también en</span>
+            <select id="cal-tambien">
+              <option value="">Solo en el calendario</option>
+              <option value="actividad">🎯 Tareas por Terminar (con botón de finalizar)</option>
+              <option value="trabajo">💼 Trabajo (con botón de finalizar)</option>
+            </select>
+          </label>
+          <label class="notas-campo">
+            <span id="cal-texto-etiqueta">Texto</span>
+            <textarea id="cal-texto" rows="4" maxlength="5000" placeholder="Escribe aquí…"></textarea>
+          </label>
+          <div class="notas-fila">
+            <button id="cal-guardar" class="notas-btn" type="button">Guardar</button>
+            <button id="cal-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+            <button id="cal-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+            <span id="cal-form-estado" class="notas-estado"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTAS (página, como Calendario, Pendientes y Trabajo) -->
+    <section id="seccion-notas" class="seccion seccion-notas" hidden>
+    <!-- Página de Notas (azul pastel). Las notas viven en la hoja «Notas» de Google Sheets -->
+    <div id="panel-notas" class="panel-notas panel-pagina" hidden>
+      <div class="notas-caja" role="dialog" aria-modal="true" aria-labelledby="notas-titulo">
+        <div class="notas-decor" aria-hidden="true">
+          <span class="decor decor-1">&#9729;&#65039;</span>
+          <span class="decor decor-2">&#10024;</span>
+          <span class="decor decor-3">&#127769;</span>
+          <span class="decor decor-4">&#9729;&#65039;</span>
+          <span class="decor decor-5">&#10024;</span>
+          <span class="decor decor-6">&#128153;</span>
+        </div>
+
+        <header class="notas-cabecera">
+          <h2 id="notas-titulo">Revisar Notas</h2>
+          <div class="notas-cab-botones">
+            <button id="notas-actualizar" class="notas-btn-icono" type="button"
+                    title="Volver a leer las notas de Google Sheets" aria-label="Actualizar notas">&#8635;</button>
+            <button id="notas-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar notas">&times;</button>
+          </div>
+        </header>
+
+        <div class="notas-cuerpo">
+          <!-- Sin sesión -->
+          <div id="notas-sin-sesion" class="notas-aviso-sesion" hidden>
+            <p>Inicia sesión con tu cuenta de Google para ver y guardar tus notas.</p>
+            <button id="notas-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+          </div>
+
+          <!-- Con sesión -->
+          <div id="notas-contenido">
+            <!-- Zona de arriba: botón para crear una nota y mensajes de la lista -->
+            <div class="notas-barra">
+              <button id="notas-nueva-btn" class="notas-btn" type="button">+ Nueva nota</button>
+              <span id="notas-estado-lista" class="notas-estado"></span>
+            </div>
+
+            <!-- Opciones para crear una nota (ocultas hasta pulsar "Nueva nota") -->
+            <div id="notas-form" class="notas-nueva" hidden>
+              <h3 id="notas-form-titulo" class="notas-form-titulo">Nueva nota</h3>
+              <!-- ¿Es una nota normal o un notario (zona de notas dentro de una nota)? Solo al crear -->
+              <label id="notas-campo-tipo" class="notas-campo">
+                <span>Tipo</span>
+                <select id="notas-tipo">
+                  <option value="nota">📝 Nota</option>
+                  <option value="notario">📒 Notario (varias notas dentro)</option>
+                </select>
+              </label>
+              <!-- Arriba: etiqueta (esquina superior izquierda) y, a su derecha, los colores -->
+              <div class="notas-superior">
+                <label class="notas-campo notas-campo-etiqueta">
+                  <span>Etiqueta</span>
+                  <select id="notas-etiqueta"></select>
+                </label>
+                <div class="notas-campo notas-campo-color">
+                  <span>Color</span>
+                  <!-- Colores principales (pasteles) -->
+                  <div id="notas-colores" class="notas-colores" role="radiogroup" aria-label="Color de la nota"></div>
+                  <button id="notas-mas-colores" class="notas-enlace" type="button" aria-expanded="false">Más colores ▾</button>
+                  <!-- Paleta completa y selector libre (ocultos hasta pulsar "Más colores") -->
+                  <div id="notas-paleta" class="notas-paleta" hidden>
+                    <div id="notas-paleta-familias"></div>
+                    <label id="notas-personal" class="notas-personal">
+                      <input id="notas-color-personal" type="color" value="#ffffff" aria-label="Elegir cualquier color" />
+                      <span>Elegir cualquier otro color</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <label class="notas-fav-check">
+                <input id="notas-favorita" type="checkbox" />
+                <span>&#11088; Marcar como favorita</span>
+              </label>
+              <div class="notas-campos notas-campos-par">
+                <label class="notas-campo">
+                  <span>Fecha y hora</span>
+                  <input id="notas-fecha" type="datetime-local" />
+                </label>
+                <label class="notas-campo">
+                  <span>Identificador (1, 2, 3… o una palabra)</span>
+                  <input id="notas-identificador" type="text" maxlength="40" placeholder="Opcional" autocomplete="off" />
+                </label>
+              </div>
+              <!-- Dónde se guarda el texto de la nota -->
+              <label class="notas-campo" hidden>
+                <span>Guardar en</span>
+                <select id="notas-destino">
+                  <option value="sheets">Google Sheets (en la hoja Notas)</option>
+                  <option value="drive">Google Drive (archivo .txt en notaslargas)</option>
+                </select>
+              </label>
+              <!-- Nombre de la nota y, justo debajo, la zona para escribirla -->
+              <label class="notas-campo notas-campo-nombre">
+                <span>Nombre</span>
+                <input id="notas-nombre" type="text" maxlength="80" placeholder="Nombre de la nota" autocomplete="off" />
+              </label>
+              <textarea id="notas-texto" rows="4" maxlength="1000000"
+                        placeholder="Escribe una nota nueva…" aria-label="Nueva nota"></textarea>
+              <div class="notas-fila">
+                <button id="notas-guardar" class="notas-btn" type="button">Guardar nota</button>
+                <button id="notas-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+                <span id="notas-estado" class="notas-estado"></span>
+              </div>
+            </div>
+            <div id="notas-lista" class="notas-lista"></div>
+          </div>
+        </div>
+
+        <!-- Submenú: todas las notas de una etiqueta -->
+        <div id="notas-submenu" class="notas-submenu" hidden>
+          <header class="notas-sub-cabecera">
+            <button id="notas-sub-volver" class="notas-btn notas-btn-sec" type="button">‹ Volver</button>
+            <h3 id="notas-sub-titulo"></h3>
+          </header>
+          <div class="notas-sub-cuerpo">
+            <div id="notas-sub-lista" class="notas-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <!-- EJERCICIO (página, como Notas) -->
+    <section id="seccion-ejercicio" class="seccion seccion-pagina" hidden>
+  <!-- Panel de Ejercicio: calendario aparte del principal. Los ejercicios viven en la hoja «Ejercicio»
+       de Google Sheets (Nombre | Fecha | Descripcion | Id) -->
+  <div id="panel-ejercicio" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja" role="dialog" aria-modal="true" aria-labelledby="ej-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#128170;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#127939;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="ej-titulo">Ejercicio</h2>
+        <div class="notas-cab-botones">
+          <button id="ej-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer los ejercicios de Google Sheets" aria-label="Actualizar ejercicios">&#8635;</button>
+          <button id="ej-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar ejercicio">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="ej-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tus ejercicios.</p>
+          <button id="ej-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="ej-contenido">
+          <div class="cal-controles">
+            <button id="ej-anterior" class="btn-cal" type="button" aria-label="Mes anterior">&#8249;</button>
+            <select id="ej-mes" aria-label="Mes"></select>
+            <select id="ej-anio" aria-label="Año"></select>
+            <button id="ej-siguiente" class="btn-cal" type="button" aria-label="Mes siguiente">&#8250;</button>
+            <button id="ej-hoy" class="btn-cal btn-hoy" type="button">Hoy</button>
+          </div>
+          <p id="ej-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="ej-cuadricula" class="cal-cuadricula" role="grid"></div>
+        </div>
+      </div>
+
+      <!-- Submenú del día: un botón cuadrado pequeño por cada ejercicio hecho ese día -->
+      <div id="ej-dia" class="notas-submenu" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="ej-dia-volver" class="notas-btn notas-btn-sec" type="button">‹ Volver</button>
+          <h3 id="ej-dia-titulo"></h3>
+        </header>
+        <div class="notas-sub-cuerpo">
+          <p id="ej-dia-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="ej-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar un ejercicio -->
+      <div id="ej-form" class="notas-nueva modo-editar" hidden>
+        <h3 id="ej-form-titulo" class="notas-form-titulo">Nuevo ejercicio</h3>
+        <label class="notas-campo">
+          <span>Nombre</span>
+          <input id="ej-nombre" type="text" maxlength="80" placeholder="Ej. Sentadillas" autocomplete="off" />
+        </label>
+        <label class="notas-campo" hidden>
+          <span>Guardar en</span>
+          <select id="ej-destino">
+            <option value="sheets">Google Sheets (en la hoja)</option>
+            <option value="drive">Google Drive (archivo .txt en notaslargas)</option>
+          </select>
+        </label>
+        <label class="notas-campo">
+          <span>Descripción</span>
+          <textarea id="ej-descripcion" rows="4" maxlength="1000000" placeholder="Series, repeticiones, tiempo…"></textarea>
+        </label>
+        <label class="notas-campo">
+          <span>Tarea por terminar (solo al crear)</span>
+          <select id="ej-tarea">
+            <option value="">No</option>
+            <option value="actividad">⏳ También anotar en Tareas por Terminar</option>
+          </select>
+        </label>
+        <div class="notas-fila">
+          <button id="ej-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="ej-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="ej-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="ej-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- DIARIO (página, como Notas) -->
+    <section id="seccion-diario" class="seccion seccion-pagina" hidden>
+  <!-- Panel de Diario: calendario aparte del principal. Los anotacións viven en la hoja «Diario»
+       de Google Sheets (Nombre | Fecha | Descripcion | Id) -->
+  <div id="panel-diario" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja diario-caja" role="dialog" aria-modal="true" aria-labelledby="di-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#128211;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#9999;&#65039;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="di-titulo">Diario</h2>
+        <div class="notas-cab-botones">
+          <button id="di-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer las anotaciones de Google Sheets" aria-label="Actualizar diario">&#8635;</button>
+          <button id="di-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar diario">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="di-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tus anotaciones.</p>
+          <button id="di-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="di-contenido">
+          <!-- Botón pequeño «Cuentas»: abre la zona de tus correos (se maneja en app.js) -->
+          <div class="di-cuentas-barra">
+            <button id="di-cuentas-abrir" class="btn-cal di-cuentas-btn" type="button">&#128231; Cuentas</button>
+          </div>
+          <div class="cal-controles">
+            <button id="di-anterior" class="btn-cal" type="button" aria-label="Mes anterior">&#8249;</button>
+            <select id="di-mes" aria-label="Mes"></select>
+            <select id="di-anio" aria-label="Año"></select>
+            <button id="di-siguiente" class="btn-cal" type="button" aria-label="Mes siguiente">&#8250;</button>
+            <button id="di-hoy" class="btn-cal btn-hoy" type="button">Hoy</button>
+          </div>
+          <p id="di-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="di-cuadricula" class="cal-cuadricula" role="grid"></div>
+          <!-- Notario Principal del día de hoy: sus notas en recuadros, debajo del calendario -->
+          <section id="di-hoy-notario" class="di-hoy-notario" aria-labelledby="di-hoy-titulo">
+            <h3 id="di-hoy-titulo" class="di-hoy-titulo">&#128210; Notario Principal · <span id="di-hoy-fecha"></span></h3>
+            <p id="di-hoy-estado" class="notas-estado proy-estado-lista"></p>
+            <div id="di-hoy-grid" class="ej-chips nv-grid di-notario-grid di-hoy-grid"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Submenú del día: un botón cuadrado pequeño por cada anotación de ese día -->
+      <div id="di-dia" class="notas-submenu" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="di-dia-volver" class="notas-btn notas-btn-sec" type="button">‹ Volver</button>
+          <h3 id="di-dia-titulo"></h3>
+        </header>
+        <div class="notas-sub-cuerpo">
+          <p id="di-dia-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="di-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Ejercicios hechos ese día (se abre desde el cuadro «Ejercicio» del día): un mini cuadro por ejercicio -->
+      <div id="di-ejercicios" class="notas-submenu" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="di-ej-volver" class="notas-btn notas-btn-sec" type="button">‹ Volver</button>
+          <h3 id="di-ej-titulo"></h3>
+        </header>
+        <div class="notas-sub-cuerpo">
+          <div id="di-ej-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Información completa de un ejercicio hecho -->
+      <div id="di-ej-detalle" class="zona-vista" hidden>
+        <div class="zona-vista-caja" role="dialog" aria-modal="true" aria-labelledby="di-ej-detalle-nombre">
+          <div class="zona-vista-botones">
+            <button id="di-ej-detalle-cerrar" type="button" class="zona-vista-btn" aria-label="Cerrar" title="Cerrar">&times;</button>
+          </div>
+          <h3 id="di-ej-detalle-nombre" class="zona-vista-nombre"></h3>
+          <div id="di-ej-detalle-fecha" class="zona-vista-fecha"></div>
+          <p id="di-ej-detalle-texto" class="zona-vista-texto"></p>
+        </div>
+      </div>
+
+      <!-- Cuentas (tus correos): un recuadro por cuenta, con foto y nombre; se vinculan a Empresas/Proyectos -->
+      <div id="di-cuentas" class="notas-submenu" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="di-cu-volver" class="notas-btn notas-btn-sec" type="button">‹ Volver</button>
+          <h3>&#128231; Cuentas</h3>
+        </header>
+        <div class="notas-sub-cuerpo">
+          <div class="di-cu-barra">
+            <button id="di-cu-nueva" class="notas-btn" type="button">&#65291; Añadir cuenta</button>
+            <button id="di-cu-mover" class="notas-btn em-mover-btn" type="button" aria-pressed="false">&#8597; Mover</button>
+            <label class="di-cu-porfila">
+              <span>Por fila</span>
+              <select id="di-cu-por-fila" aria-label="Cuentas por fila"></select>
+            </label>
+            <!-- Muestra las cuentas que tienen anotada la hora en que vuelve su sesión de Claude -->
+            <button id="di-cu-claude-lista-btn" class="notas-btn di-cu-claude-lista-btn" type="button" aria-label="Cuentas de Claude en espera">
+              <span aria-hidden="true">&#10035;</span> Claude <span id="di-cu-claude-lista-n" class="di-cu-claude-lista-n" hidden></span>
+            </button>
+            <nav id="di-cu-pags" class="di-cu-pags" aria-label="Páginas de cuentas" hidden>
+              <button id="di-cu-prev" class="btn-cal" type="button" aria-label="Cuentas anteriores">&#8249;</button>
+              <span id="di-cu-pag-info" class="di-cu-pag-info"></span>
+              <button id="di-cu-sig" class="btn-cal" type="button" aria-label="Cuentas siguientes">&#8250;</button>
+            </nav>
+          </div>
+          <p id="di-cu-mover-ayuda" class="em-mover-ayuda" hidden>Toca una cuenta y escribe el n&uacute;mero de la posici&oacute;n a la que quieres moverla.</p>
+          <p id="di-cu-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="di-cu-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Zona de una cuenta: solo la imagen, el nombre del proyecto, la referencia del correo y un botón al proyecto.
+           Los ajustes (editar todo) se abren con el engrane. -->
+      <div id="di-cu-ver" class="notas-submenu di-cu-ver" hidden>
+        <header class="notas-sub-cabecera di-cu-ver-cabecera">
+          <button id="di-cu-ver-volver" class="notas-btn notas-btn-sec" type="button">&#8249; Volver</button>
+          <button id="di-cu-ver-ajustes" class="notas-btn notas-btn-sec di-cu-ver-ajustes" type="button" aria-label="Ajustes de esta cuenta" title="Ajustes">&#9881;&#xFE0E;</button>
+        </header>
+        <div class="notas-sub-cuerpo di-cu-ver-cuerpo">
+          <div id="di-cu-ver-imagen" class="di-cu-ver-imagen"></div>
+          <h3 id="di-cu-ver-nombre" class="di-cu-ver-nombre"></h3>
+          <p id="di-cu-ver-correo" class="di-cu-ver-correo"></p>
+          <div id="di-cu-ver-botones" class="di-cu-ver-botones"></div>
+          <!-- Botón «Claude» (debajo de «Ir al proyecto»): abre la zona para anotar la hora en que vuelve la sesión -->
+          <div id="di-cu-ver-claude" class="di-cu-ver-botones di-cu-ver-claude-caja"></div>
+          <!-- Mis apps (Links de Proyectos Personales): recuadros con el logo de cada app, debajo de las redes -->
+          <div id="di-cu-ver-personales" class="di-cu-pers-zona" hidden></div>
+          <p id="di-cu-ver-estado" class="notas-estado"></p>
+        </div>
+      </div>
+
+      <!-- Zona «Claude» de una cuenta: hora en que vuelve a estar disponible la sesión, aviso en el celular y registro -->
+      <div id="di-cu-claude" class="notas-submenu di-cu-claude" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="di-cu-cl-volver" class="notas-btn notas-btn-sec" type="button">&#8249; Volver</button>
+          <h3>&#10035; Claude</h3>
+        </header>
+        <div class="notas-sub-cuerpo di-cu-cl-cuerpo">
+          <p id="di-cu-cl-cuenta" class="di-cu-cl-cuenta"></p>
+          <label class="di-cu-cl-campo" for="di-cu-cl-hora">
+            <span>&iquest;A qu&eacute; hora vuelve a estar disponible tu sesi&oacute;n de Claude?</span>
+            <input id="di-cu-cl-hora" type="time" step="60" />
+          </label>
+          <div class="di-cu-cl-dia" role="radiogroup" aria-label="D&iacute;a del aviso">
+            <span class="di-cu-cl-dia-titulo">&iquest;De qu&eacute; d&iacute;a es esa hora?</span>
+            <div class="di-cu-cl-dia-opciones">
+              <label class="di-cu-cl-dia-op"><input type="radio" name="di-cu-cl-dia" value="hoy" /><span>Hoy</span></label>
+              <label class="di-cu-cl-dia-op"><input type="radio" name="di-cu-cl-dia" value="manana" /><span>Ma&ntilde;ana</span></label>
+            </div>
+          </div>
+          <p id="di-cu-cl-cuando" class="di-cu-cl-cuando"></p>
+          <div class="notas-fila di-cu-cl-botones">
+            <button id="di-cu-cl-guardar" class="notas-btn di-cu-cl-guardar" type="button">&#128276; Guardar y avisarme</button>
+            <button id="di-cu-cl-quitar" class="notas-btn notas-btn-sec" type="button" hidden>Quitar aviso</button>
+          </div>
+          <p id="di-cu-cl-estado" class="notas-estado"></p>
+          <p id="di-cu-cl-info" class="di-cu-cl-info"></p>
+          <h4 class="di-cu-cl-titulo-reg">Registro de cambios</h4>
+          <ul id="di-cu-cl-registro" class="di-cu-cl-registro"></ul>
+        </div>
+      </div>
+
+      <!-- Lista de cuentas con hora de Claude anotada (se abre con el botón «Claude» de la barra de Cuentas) -->
+      <div id="di-cu-claude-lista" class="notas-submenu di-cu-claude" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="di-cu-cll-volver" class="notas-btn notas-btn-sec" type="button">&#8249; Volver</button>
+          <h3>&#10035; Claude &middot; sesiones en espera</h3>
+        </header>
+        <div class="notas-sub-cuerpo">
+          <p id="di-cu-cll-info" class="di-cu-cl-info"></p>
+          <div id="di-cu-cll-lista" class="di-cu-cll-lista"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar una cuenta -->
+      <div id="di-cu-form" class="notas-nueva proy-form modo-editar" hidden>
+        <h3 id="di-cu-form-titulo" class="notas-form-titulo">Nueva cuenta</h3>
+        <div class="proy-form-cuerpo">
+          <div class="proy-imagen-col">
+            <div id="di-cu-vista" class="proy-vista"></div>
+            <div class="proy-imagen-botones">
+              <button id="di-cu-elegir-img" class="notas-btn notas-btn-sec" type="button">Elegir imagen</button>
+              <button id="di-cu-quitar-img" class="notas-btn notas-btn-sec" type="button" hidden>Quitar imagen</button>
+            </div>
+            <input id="di-cu-archivo" type="file" accept="image/*" hidden />
+            <label class="di-cu-img-proy">
+              <span>…o usa la imagen de un proyecto</span>
+              <select id="di-cu-img-proyecto" aria-label="Usar la imagen de un proyecto"></select>
+            </label>
+            <div class="proy-url-img">
+              <input id="di-cu-url-img" type="url" inputmode="url" maxlength="2000" autocomplete="off"
+                     placeholder="…o pega aquí el link de la imagen (imgbb)" aria-label="Link de la imagen" />
+              <button id="di-cu-usar-url" class="notas-btn notas-btn-sec" type="button">Usar link</button>
+            </div>
+          </div>
+          <div class="proy-datos-col">
+            <label class="notas-campo">
+              <span>Nombre del proyecto de la cuenta</span>
+              <input id="di-cu-nombre" type="text" maxlength="120" placeholder="Si no tiene proyecto, repite la referencia" autocomplete="off" />
+            </label>
+            <label class="notas-campo">
+              <span>Referencia del correo (no pongas el correo real)</span>
+              <input id="di-cu-correo" type="text" maxlength="200" placeholder="Ej. Correo 3 · el rojo" autocomplete="off" />
+            </label>
+            <div class="notas-campo">
+              <!-- La lista de proyectos solo se ve al desplegarla con este botón -->
+              <button id="di-cu-proy-toggle" class="notas-btn notas-btn-sec di-cu-desplegar" type="button" aria-expanded="false" aria-controls="di-cu-proyectos">
+                <span class="di-cu-desplegar-texto">Vincular a empresas / proyectos</span>
+                <span id="di-cu-proy-resumen" class="di-cu-desplegar-info"></span>
+                <span class="di-cu-flecha" aria-hidden="true">&#9662;</span>
+              </button>
+              <div id="di-cu-proyectos" class="di-cu-lista" hidden></div>
+            </div>
+            <!-- Los mismos links que se ven como recuadros en la zona de la cuenta (de los proyectos vinculados) -->
+            <div class="notas-campo">
+              <span>Links de los proyectos vinculados</span>
+              <div id="di-cu-links" class="di-cu-links"></div>
+            </div>
+            <!-- Las apps que más usas: pega un link por línea y el logo aparece solo -->
+            <div class="notas-campo">
+              <span>Links de Proyectos Personales</span>
+              <textarea id="di-cu-personales" rows="4" maxlength="3000" placeholder="https://claude.ai/new&#10;https://console.firebase.google.com&#10;https://imgbb.com" autocomplete="off" spellcheck="false"></textarea>
+              <div id="di-cu-personales-vista" class="di-cu-pers-vista"></div>
+            </div>
+          </div>
+        </div>
+        <div class="notas-fila">
+          <button id="di-cu-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="di-cu-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="di-cu-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="di-cu-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar una anotación -->
+      <div id="di-form" class="notas-nueva modo-editar" hidden>
+        <!-- Zona de arriba: título + favoritos (botón pequeño) y, debajo, el tipo separado en dos partes:
+             «Nota o notario» (qué es) y «Trabajo o tarea por terminar» (a dónde se envía además). Solo al crear. -->
+        <div class="di-form-tope">
+          <div class="di-form-cab">
+            <h3 id="di-form-titulo" class="notas-form-titulo">Nueva anotación</h3>
+            <button id="di-fav" class="di-fav-btn di-fav-mini" type="button" aria-pressed="false" aria-label="Añadir a favoritos" title="Añadir a favoritos">☆</button>
+          </div>
+          <div id="di-tipo-campo" class="di-form-fila di-tipos">
+            <label class="notas-campo">
+              <span>Nota o notario</span>
+              <select id="di-clase">
+                <option value="nota">📓 Nota</option>
+                <option value="notario">📒 Notario (varias notas)</option>
+              </select>
+            </label>
+            <label id="di-extra-campo" class="notas-campo">
+              <span>Trabajo o tarea por terminar</span>
+              <select id="di-tipo">
+                <option value="nota">Solo en el Diario</option>
+                <option value="trabajo">💼 Trabajo (también aparece en Trabajo)</option>
+                <option value="actividad">🎯 Tarea por terminar (también en Tareas por Terminar)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <!-- Fila 1: nombre (mitad) y fecha (mitad: creación + días en que se modificó) -->
+        <div class="di-form-fila">
+          <label class="notas-campo">
+            <span>Nombre</span>
+            <input id="di-nombre" type="text" maxlength="80" placeholder="Ej. Idea del día" autocomplete="off" />
+          </label>
+          <div class="notas-campo di-fecha-caja">
+            <span>Fecha</span>
+            <div id="di-fecha-creada" class="di-fecha-creada"></div>
+            <div id="di-fecha-modif" class="di-fecha-modif"></div>
+          </div>
+        </div>
+        <label class="notas-campo" hidden>
+          <span>Guardar en</span>
+          <select id="di-destino">
+            <option value="sheets">Google Sheets (en la hoja)</option>
+            <option value="drive">Google Drive (archivo .txt en notaslargas)</option>
+          </select>
+        </label>
+        <label id="di-desc-campo" class="notas-campo">
+          <span>Descripción</span>
+          <textarea id="di-descripcion" rows="12" maxlength="1000000" placeholder="Escribe tu anotación…"></textarea>
+        </label>
+        <!-- Si es un notario, en lugar del texto se ven los recuadros de sus notas (la arma app.js) -->
+        <div id="di-notario-zona" class="di-notario-zona" hidden>
+          <p id="di-notario-aviso" class="di-notario-aviso"></p>
+          <p id="di-notario-uso" class="di-notario-uso"></p>
+          <div id="di-notario-grid" class="ej-chips nv-grid di-notario-grid"></div>
+        </div>
+        <div class="notas-fila">
+          <button id="di-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="di-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="di-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="di-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- DEUDAS (página, como Diario; sus datos viven en la hoja «Diario», columnas H a K: Nombre | Fecha | Descripcion | Id) -->
+    <section id="seccion-deudas" class="seccion seccion-pagina" hidden>
+  <div id="panel-deudas" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja deudas-caja" role="dialog" aria-modal="true" aria-labelledby="de-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#128176;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128221;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="de-titulo">Deudas</h2>
+        <div class="notas-cab-botones">
+          <button id="de-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer las deudas de Google Sheets" aria-label="Actualizar deudas">&#8635;</button>
+          <button id="de-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar deudas">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="de-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tus deudas.</p>
+          <button id="de-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="de-contenido">
+          <p id="de-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="de-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar una deuda -->
+      <div id="de-form" class="notas-nueva modo-editar" hidden>
+        <h3 id="de-form-titulo" class="notas-form-titulo">Nueva deuda</h3>
+        <label class="notas-campo">
+          <span>Nombre</span>
+          <input id="de-nombre" type="text" maxlength="80" placeholder="Ej. Préstamo a Juan" autocomplete="off" />
+        </label>
+        <p id="de-creada" class="notas-estado" hidden></p>
+        <label class="notas-campo" hidden>
+          <span>Guardar en</span>
+          <select id="de-destino">
+            <option value="sheets">Google Sheets (en la hoja)</option>
+            <option value="drive">Google Drive (archivo .txt en notaslargas)</option>
+          </select>
+        </label>
+        <label class="notas-campo">
+          <span>Descripción</span>
+          <textarea id="de-descripcion" rows="4" maxlength="1000000" placeholder="Monto, fechas de pago, detalles…"></textarea>
+        </label>
+        <label class="notas-campo">
+          <span>Tarea por terminar (solo al crear)</span>
+          <select id="de-tarea">
+            <option value="">No</option>
+            <option value="actividad">⏳ También anotar en Tareas por Terminar</option>
+          </select>
+        </label>
+        <div class="notas-fila">
+          <button id="de-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="de-finalizar" class="notas-btn hoy-btn-fin" type="button" hidden>✔ Marcar tarea como finalizada</button>
+          <button id="de-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="de-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="de-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- INFORMACIÓN PRIMORDIAL (página, como Deudas; sus datos viven en la hoja «Informacion Primordial»: Nombre | Fecha | Descripcion | Id) -->
+    <section id="seccion-informacion" class="seccion seccion-pagina" hidden>
+  <div id="panel-informacion" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja informacion-caja" role="dialog" aria-modal="true" aria-labelledby="ip-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#11088;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128221;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="ip-titulo">Información Primordial</h2>
+        <div class="notas-cab-botones">
+          <button id="ip-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer la información de Google Sheets" aria-label="Actualizar información primordial">&#8635;</button>
+          <button id="ip-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar información primordial">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="ip-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tu información primordial.</p>
+          <button id="ip-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="ip-contenido">
+          <p id="ip-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="ip-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar una nota de información primordial -->
+      <div id="ip-form" class="notas-nueva modo-editar" hidden>
+        <h3 id="ip-form-titulo" class="notas-form-titulo">Nueva información</h3>
+        <label class="notas-campo">
+          <span>Nombre</span>
+          <input id="ip-nombre" type="text" maxlength="80" placeholder="Ej. Datos del contador" autocomplete="off" />
+        </label>
+        <label class="notas-campo">
+          <span>Fecha</span>
+          <input id="ip-fecha" type="date" min="1999-02-02" max="2099-02-02" />
+        </label>
+        <label class="notas-campo" hidden>
+          <span>Guardar en</span>
+          <select id="ip-destino">
+            <option value="sheets">Google Sheets (en la hoja)</option>
+            <option value="drive">Google Drive (archivo .txt en notaslargas)</option>
+          </select>
+        </label>
+        <label class="notas-campo">
+          <span>Descripción</span>
+          <textarea id="ip-descripcion" rows="6" maxlength="1000000" placeholder="Detalles, datos importantes…"></textarea>
+          <span id="ip-contador" class="nt-contador"></span>
+        </label>
+        <label class="notas-campo">
+          <span>Tarea por terminar (solo al crear)</span>
+          <select id="ip-tarea">
+            <option value="">No</option>
+            <option value="actividad">⏳ También anotar en Tareas por Terminar</option>
+          </select>
+        </label>
+        <div class="notas-fila">
+          <button id="ip-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="ip-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="ip-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="ip-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- COMANDOS (página, como Información Primordial; sus datos viven en la hoja «comandos»: Nombre | Fecha | Descripcion | Id) -->
+    <section id="seccion-comandos" class="seccion seccion-pagina" hidden>
+  <div id="panel-comandos" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja comandos-caja" role="dialog" aria-modal="true" aria-labelledby="cm-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#127897;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128221;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="cm-titulo">Comandos</h2>
+        <div class="notas-cab-botones">
+          <button id="cm-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer los comandos de Google Sheets" aria-label="Actualizar comandos">&#8635;</button>
+          <button id="cm-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar comandos">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="cm-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tus comandos.</p>
+          <button id="cm-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="cm-contenido">
+          <p id="cm-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="cm-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar un comando -->
+      <div id="cm-form" class="notas-nueva modo-editar" hidden>
+        <h3 id="cm-form-titulo" class="notas-form-titulo">Nuevo comando</h3>
+        <label class="notas-campo">
+          <span>Nombre</span>
+          <input id="cm-nombre" type="text" maxlength="80" placeholder="Ej. abrir diario" autocomplete="off" />
+        </label>
+        <label class="notas-campo">
+          <span>Fecha</span>
+          <input id="cm-fecha" type="date" min="1999-02-02" max="2099-02-02" />
+        </label>
+        <label class="notas-campo" hidden>
+          <span>Guardar en</span>
+          <select id="cm-destino">
+            <option value="sheets">Google Sheets (en la hoja)</option>
+            <option value="drive">Google Drive (archivo .txt en notaslargas)</option>
+          </select>
+        </label>
+        <label class="notas-campo">
+          <span>Descripción</span>
+          <textarea id="cm-descripcion" rows="4" maxlength="1000000" placeholder="Qué debe hacer este comando…"></textarea>
+        </label>
+        <label class="notas-campo">
+          <span>Tarea por terminar (solo al crear)</span>
+          <select id="cm-tarea">
+            <option value="">No</option>
+            <option value="actividad">⏳ También anotar en Tareas por Terminar</option>
+          </select>
+        </label>
+        <div class="notas-fila">
+          <button id="cm-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="cm-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="cm-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="cm-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- BAZAR (página, como Información Primordial; sus datos viven en la hoja «Bazar»: Nombre | Informacion | Categoria | Id).
+         Tiene tres zonas: Bazar (arriba), Pedidos de Yeso y Ventas; la categoría de cada registro decide en cuál se ve. -->
+    <section id="seccion-bazar" class="seccion seccion-pagina" hidden>
+  <div id="panel-bazar" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja bazar-caja" role="dialog" aria-modal="true" aria-labelledby="bz-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#128717;&#65039;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128230;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="bz-titulo">Bazar</h2>
+        <div class="notas-cab-botones">
+          <button id="bz-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer el bazar de Google Sheets" aria-label="Actualizar bazar">&#8635;</button>
+          <button id="bz-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar bazar">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <!-- Botones de arriba: cada uno abre su propia pantalla (Bazar, Pedidos de Yeso o Ventas); los maneja app.js -->
+        <div id="bz-pestanas" class="em-zonas" role="tablist" aria-label="Zonas de Bazar">
+          <button type="button" class="em-zona-btn" role="tab" data-bz-tab="Bazar" aria-selected="true">&#128717;&#65039; Bazar</button>
+          <button type="button" class="em-zona-btn" role="tab" data-bz-tab="Pedidos de Yeso" aria-selected="false">&#128230; Pedidos de Yeso</button>
+          <button type="button" class="em-zona-btn" role="tab" data-bz-tab="Ventas" aria-selected="false">&#128176; Ventas</button>
+        </div>
+        <div id="bz-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tu bazar.</p>
+          <button id="bz-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="bz-contenido">
+          <p id="bz-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="bz-pag-bazar">
+            <div id="bz-chips" class="ej-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar un registro del bazar -->
+      <div id="bz-form" class="notas-nueva modo-editar" hidden>
+        <h3 id="bz-form-titulo" class="notas-form-titulo">Nuevo registro</h3>
+        <label class="notas-campo">
+          <span>Nombre</span>
+          <input id="bz-nombre" type="text" maxlength="80" placeholder="Ej. Lámpara vintage" autocomplete="off" />
+        </label>
+        <label class="notas-campo">
+          <span>Categoría</span>
+          <select id="bz-categoria">
+            <option value="Bazar">Bazar</option>
+            <option value="Pedidos de Yeso">Pedidos de Yeso</option>
+            <option value="Ventas">Ventas</option>
+          </select>
+        </label>
+        <label class="notas-campo" hidden>
+          <span>Guardar en</span>
+          <select id="bz-destino">
+            <option value="sheets">Google Sheets (en la hoja)</option>
+            <option value="drive">Google Drive (archivo .txt en notaslargas)</option>
+          </select>
+        </label>
+        <label class="notas-campo">
+          <span>Información</span>
+          <textarea id="bz-informacion" rows="4" maxlength="1000000" placeholder="Precio, estado, detalles…"></textarea>
+        </label>
+        <label class="notas-campo">
+          <span>Tarea por terminar (solo al crear)</span>
+          <select id="bz-tarea">
+            <option value="">No</option>
+            <option value="actividad">⏳ También anotar en Tareas por Terminar</option>
+          </select>
+        </label>
+        <div class="notas-fila">
+          <button id="bz-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="bz-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="bz-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="bz-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pantalla «Pedidos de Yeso» de Bazar (solo se ve con su botón de arriba) -->
+  <div id="bz-pag-yeso" hidden>
+  <!-- División y zona «Pedidos de Yeso» dentro de Bazar (la arma app.js; usa la hoja «Notas» con la etiqueta «Pedidos de Yeso») -->
+  <div id="bazar-division-yeso" class="bazar-division" role="separator" aria-label="Pedidos de Yeso">
+    <span class="bazar-division-linea" aria-hidden="true"></span>
+    <h3 class="bazar-division-titulo">&#128230; Pedidos de Yeso</h3>
+    <span class="bazar-division-linea" aria-hidden="true"></span>
+  </div>
+  <div id="zona-pedidos-yeso" class="zona-etiqueta"></div>
+  <!-- Registros de la hoja «Bazar» con categoría «Pedidos de Yeso» (solo se ve si hay alguno; la arma app.js) -->
+  <div id="bz-zona-yeso" class="zona-etiqueta bazar-zona-extra" hidden>
+    <div id="bz-chips-yeso" class="ej-chips"></div>
+  </div>
+  </div>
+
+  <!-- Pantalla «Ventas» de Bazar (solo se ve con su botón de arriba) -->
+  <div id="bz-pag-ventas" hidden>
+  <!-- División y zona «Ventas» dentro de Bazar (registros de la hoja «Bazar» con categoría «Ventas»; la arma app.js) -->
+  <div id="bazar-division-ventas" class="bazar-division" role="separator" aria-label="Ventas">
+    <span class="bazar-division-linea" aria-hidden="true"></span>
+    <h3 class="bazar-division-titulo">&#128176; Ventas</h3>
+    <span class="bazar-division-linea" aria-hidden="true"></span>
+  </div>
+  <div id="bz-zona-ventas" class="zona-etiqueta bazar-zona-extra" hidden>
+    <div id="bz-chips-ventas" class="ej-chips"></div>
+  </div>
+  </div>
+    </section>
+
+    <!-- GUIONES (página: canales de YouTube, cada uno con zona de Notas y de Guiones; lo dibuja guiones.js y guarda en este dispositivo) -->
+    <section id="seccion-guiones" class="seccion seccion-pagina" hidden>
+      <div class="panel-notas panel-pagina">
+        <div class="notas-caja ejercicio-caja guiones-caja" role="region" aria-labelledby="gz-titulo">
+          <header class="notas-cabecera"><h2 id="gz-titulo">🎬 Guiones</h2></header>
+          <div id="gz-raiz" class="gz-raiz"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMPRESAS/PROYECTOS (página, como Información Primordial; sus datos viven en la PRIMERA hoja, columnas H a N: Nombre | Fecha | Link | Imagen | Descripcion/Nota | zona de links | Id) -->
+    <section id="seccion-empresas" class="seccion seccion-pagina" hidden>
+  <div id="panel-empresas" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja empresas-caja" role="dialog" aria-modal="true" aria-labelledby="em-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#127970;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128221;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <h2 id="em-titulo">Empresas/Proyectos</h2>
+        <div class="notas-cab-botones">
+          <button id="em-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer las empresas y proyectos de Google Sheets" aria-label="Actualizar empresas y proyectos">&#8635;</button>
+          <button id="em-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar empresas y proyectos">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="em-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver y guardar tus empresas y proyectos.</p>
+          <button id="em-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="em-contenido">
+          <!-- Botón pequeño «Moldes» (como «Cuentas» en el Diario): abre la zona de Moldes (se maneja en app.js) -->
+          <div class="di-cuentas-barra em-moldes-barra">
+            <button id="em-prod-abrir" class="btn-cal di-cuentas-btn" type="button">&#9989; Productos Confirmados</button>
+            <button id="em-moldes-abrir" class="btn-cal di-cuentas-btn" type="button">&#129513; Moldes</button>
+          </div>
+          <!-- Botón divisor: cambia de zona dentro de Empresas/Proyectos (lo maneja app.js) -->
+          <div id="em-zonas" class="em-zonas" role="tablist" aria-label="Zonas de Empresas/Proyectos">
+            <button type="button" class="em-zona-btn" role="tab" data-zona="Proyectos" aria-selected="true">&#128193; Proyectos</button>
+            <button type="button" class="em-zona-btn" role="tab" data-zona="Canales de Contenido" aria-selected="false">&#128250; Canales de Contenido</button>
+            <button type="button" class="em-zona-btn" role="tab" data-zona="Aplicaciones" aria-selected="false">&#128241; Aplicaciones</button>
+          </div>
+          <!-- Segundo divisor (mismo tamaño y estilo, partido a la mitad): solo se ve dentro de la zona «Proyectos» -->
+          <div id="em-grupos" class="em-zonas em-grupos" role="tablist" aria-label="Proyectos personales o ajenos" hidden>
+            <button type="button" class="em-zona-btn em-grupo-btn" role="tab" data-grupo="Personales" aria-selected="true">&#128100; Personales</button>
+            <button type="button" class="em-zona-btn em-grupo-btn" role="tab" data-grupo="Ajenos" aria-selected="false">&#129309; Ajenos</button>
+          </div>
+          <!-- Tercer divisor: Míos | Familiares (dentro de Personales) o Amigos | Clientes (dentro de Ajenos); lo arma app.js -->
+          <div id="em-subgrupos" class="em-zonas em-grupos em-subgrupos" role="tablist" aria-label="Subtipo de proyecto" hidden></div>
+          <!-- Botón «Mover Proyectos»: muestra el número de posición en cada recuadro y deja cambiarlo (lo maneja app.js) -->
+          <div class="em-mover-barra">
+            <button id="em-mover" class="notas-btn em-mover-btn" type="button" aria-pressed="false">&#8597; Mover Proyectos</button>
+            <p id="em-mover-ayuda" class="em-mover-ayuda" hidden>Toca un recuadro y escribe el n&uacute;mero de la posici&oacute;n a la que quieres moverlo.</p>
+          </div>
+          <p id="em-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="em-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Zona «Moldes»: un botón principal, quién tiene los moldes y los dueños de los moldes -->
+      <div id="em-moldes" class="notas-submenu em-moldes" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="em-moldes-volver" class="notas-btn notas-btn-sec" type="button">&#8249; Volver</button>
+          <h3>&#129513; Moldes</h3>
+        </header>
+        <div class="notas-sub-cuerpo em-moldes-cuerpo">
+          <button id="em-moldes-todos" data-lista="todos" class="notas-btn em-moldes-btn em-moldes-principal" type="button">Todos Los Moldes</button>
+          <p class="em-moldes-texto">Quien Tiene Los Moldes</p>
+          <div class="em-moldes-fila">
+            <button class="notas-btn em-moldes-btn" type="button" data-grupo="tiene" data-nombre="Moldes Polo" data-lista="tiene-polo">Moldes Polo</button>
+            <button class="notas-btn em-moldes-btn" type="button" data-grupo="tiene" data-nombre="Moldes Madre" data-lista="tiene-madre">Moldes Madre</button>
+            <button class="notas-btn em-moldes-btn" type="button" data-grupo="tiene" data-nombre="Moldes Fer" data-lista="tiene-fer">Moldes Fer</button>
+          </div>
+          <p class="em-moldes-texto">Dueños de Moldes</p>
+          <div class="em-moldes-fila">
+            <button class="notas-btn em-moldes-btn" type="button" data-grupo="duenos" data-nombre="Moldes Polo" data-lista="dueno-polo">Moldes Polo</button>
+            <button class="notas-btn em-moldes-btn" type="button" data-grupo="duenos" data-nombre="Moldes Madre" data-lista="dueno-madre">Moldes Madre</button>
+            <button class="notas-btn em-moldes-btn" type="button" data-grupo="duenos" data-nombre="Moldes Fer" data-lista="dueno-fer">Moldes Fer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Imágenes de moldes de uno de los botones (imgbb): una división por zona; una imagen puede estar en varias zonas -->
+      <div id="em-moldes-lista" class="notas-submenu em-moldes" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="ml-volver" class="notas-btn notas-btn-sec" type="button">&#8249; Volver</button>
+          <h3 id="ml-titulo">Moldes</h3>
+          <button id="ml-actualizar" class="notas-btn-icono" type="button" title="Volver a leer las imágenes de Google Sheets" aria-label="Actualizar imágenes de moldes">&#8635;</button>
+        </header>
+        <div class="notas-sub-cuerpo">
+          <div class="em-ml-barra">
+            <button id="ml-nueva" class="notas-btn" type="button">&#65291; Añadir imagen</button>
+            <span id="ml-estado" class="notas-estado"></span>
+          </div>
+          <div id="ml-secciones" class="em-ml-secciones"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para añadir o editar una imagen de molde -->
+      <div id="ml-form" class="notas-nueva proy-form modo-editar" hidden>
+        <h3 id="ml-form-titulo" class="notas-form-titulo">Nueva imagen de molde</h3>
+        <div class="proy-form-cuerpo">
+          <div class="proy-imagen-col">
+            <div id="ml-vista" class="proy-vista"></div>
+            <div class="proy-imagen-botones">
+              <button id="ml-elegir-img" class="notas-btn notas-btn-sec" type="button">Elegir imagen</button>
+              <button id="ml-quitar-img" class="notas-btn notas-btn-sec" type="button" hidden>Quitar imagen</button>
+            </div>
+            <input id="ml-archivo" type="file" accept="image/*" hidden />
+            <div class="proy-url-img">
+              <input id="ml-url-img" type="url" inputmode="url" maxlength="2000" autocomplete="off"
+                     placeholder="…o pega aquí el link de la imagen (imgbb)" aria-label="Link de la imagen" />
+              <button id="ml-usar-url" class="notas-btn notas-btn-sec" type="button">Usar link</button>
+            </div>
+          </div>
+          <div class="proy-datos-col">
+            <div class="notas-campo">
+              <span>Zonas donde se mostrará (elige una o varias)</span>
+              <div id="ml-zonas" class="em-ml-zonas" role="group" aria-label="Zonas"></div>
+            </div>
+            <label class="notas-campo">
+              <span>Descripción (opcional)</span>
+              <textarea id="ml-descripcion" rows="3" maxlength="2000" placeholder="Describe el molde…"></textarea>
+            </label>
+          </div>
+        </div>
+        <div class="notas-fila">
+          <button id="ml-guardar" class="notas-btn" type="button">Guardar imagen</button>
+          <button id="ml-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="ml-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="ml-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+
+      <!-- Zona «Productos Confirmados»: 3 botones cuadrados (Polo, Madre y Fer), cada uno con miniatura opcional -->
+      <div id="em-prod" class="notas-submenu em-prod" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="em-prod-volver" class="notas-btn notas-btn-sec" type="button">&#8249; Volver</button>
+          <h3>&#9989; Productos Confirmados</h3>
+        </header>
+        <div class="notas-sub-cuerpo em-prod-cuerpo">
+          <!-- 3 botones cuadrados; cada uno puede tener una miniatura (link de imgbb) con el lápiz de su esquina (lo maneja app.js) -->
+          <div class="em-prod-fila">
+            <div class="em-prod-caja">
+              <button class="notas-btn em-prod-btn" type="button" data-grupo="tiene" data-nombre="Productos de Polo" data-lista="tiene-polo"><span class="em-prod-etiqueta">Productos de Polo</span></button>
+              <button class="em-prod-miniatura-btn" type="button" data-miniatura="tiene-polo" title="Poner o cambiar la miniatura" aria-label="Miniatura de Productos de Polo">&#9998;</button>
+            </div>
+            <div class="em-prod-caja">
+              <button class="notas-btn em-prod-btn" type="button" data-grupo="tiene" data-nombre="Productos de Madre" data-lista="tiene-madre"><span class="em-prod-etiqueta">Productos de Madre</span></button>
+              <button class="em-prod-miniatura-btn" type="button" data-miniatura="tiene-madre" title="Poner o cambiar la miniatura" aria-label="Miniatura de Productos de Madre">&#9998;</button>
+            </div>
+            <div class="em-prod-caja">
+              <button class="notas-btn em-prod-btn" type="button" data-grupo="tiene" data-nombre="Productos de Fer" data-lista="tiene-fer"><span class="em-prod-etiqueta">Productos de Fer</span></button>
+              <button class="em-prod-miniatura-btn" type="button" data-miniatura="tiene-fer" title="Poner o cambiar la miniatura" aria-label="Miniatura de Productos de Fer">&#9998;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Imágenes de productos confirmados de uno de los botones (imgbb): una división por zona; una imagen puede estar en varias zonas -->
+      <div id="em-prod-lista" class="notas-submenu em-prod" hidden>
+        <header class="notas-sub-cabecera">
+          <button id="pc-volver" class="notas-btn notas-btn-sec" type="button">&#8249; Volver</button>
+          <h3 id="pc-titulo">Productos Confirmados</h3>
+          <button id="pc-actualizar" class="notas-btn-icono" type="button" title="Volver a leer las imágenes de Google Sheets" aria-label="Actualizar imágenes de productos">&#8635;</button>
+        </header>
+        <div class="notas-sub-cuerpo">
+          <div class="em-ml-barra">
+            <button id="pc-nueva" class="notas-btn" type="button">&#65291; Añadir imagen</button>
+            <span id="pc-estado" class="notas-estado"></span>
+          </div>
+          <div id="pc-secciones" class="em-ml-secciones"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para añadir o editar una imagen de producto confirmado -->
+      <div id="pc-form" class="notas-nueva proy-form modo-editar" hidden>
+        <h3 id="pc-form-titulo" class="notas-form-titulo">Nueva imagen de producto</h3>
+        <div class="proy-form-cuerpo">
+          <div class="proy-imagen-col">
+            <div id="pc-vista" class="proy-vista"></div>
+            <div class="proy-imagen-botones">
+              <button id="pc-elegir-img" class="notas-btn notas-btn-sec" type="button">Elegir imagen</button>
+              <button id="pc-quitar-img" class="notas-btn notas-btn-sec" type="button" hidden>Quitar imagen</button>
+            </div>
+            <input id="pc-archivo" type="file" accept="image/*" hidden />
+            <div class="proy-url-img">
+              <input id="pc-url-img" type="url" inputmode="url" maxlength="2000" autocomplete="off"
+                     placeholder="…o pega aquí el link de la imagen (imgbb)" aria-label="Link de la imagen" />
+              <button id="pc-usar-url" class="notas-btn notas-btn-sec" type="button">Usar link</button>
+            </div>
+          </div>
+          <div class="proy-datos-col">
+            <div class="notas-campo">
+              <span>Zonas donde se mostrará (elige una o varias)</span>
+              <div id="pc-zonas" class="em-ml-zonas" role="group" aria-label="Zonas"></div>
+              <div class="pc-zona-nueva-fila">
+                <input id="pc-zona-nueva" type="text" maxlength="40" autocomplete="off" placeholder="…o crea una zona nueva" aria-label="Nombre de la zona nueva" />
+                <button id="pc-zona-agregar" class="notas-btn notas-btn-sec" type="button">＋ Crear zona</button>
+              </div>
+            </div>
+            <div class="notas-campo">
+              <span>Precio (opcional): toca uno para asignarlo, toca otra vez para quitarlo</span>
+              <div id="pc-precio-chips" class="pc-precio-chips" role="group" aria-label="Precio"></div>
+            </div>
+            <label class="notas-campo">
+              <span>Descripción (opcional)</span>
+              <textarea id="pc-descripcion" rows="3" maxlength="2000" placeholder="Describe el producto…"></textarea>
+            </label>
+          </div>
+        </div>
+        <div class="notas-fila">
+          <button id="pc-guardar" class="notas-btn" type="button">Guardar imagen</button>
+          <button id="pc-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="pc-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="pc-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+
+      <!-- Vista de la empresa o proyecto (se abre al tocar un recuadro). La ventana de abajo (em-form) es la zona de ajustes: se abre con el botón de engrane -->
+      <div id="em-detalle" class="em-detalle" hidden>
+        <div class="em-det-barra">
+          <button id="em-det-volver" class="em-det-btn" type="button" aria-label="Volver a la lista" title="Volver">&#8592;</button>
+          <button id="em-det-ajustes" class="em-det-btn" type="button" aria-label="Ajustes de este proyecto" title="Ajustes">&#9881;&#xFE0E;</button>
+        </div>
+        <!-- Botón «Notas del proyecto»: tan largo como la foto y tan alto como los botones del menú inicial -->
+        <button id="em-notas-proy-abrir" class="em-notas-proy-btn" type="button">
+          <span class="em-notas-proy-ico" aria-hidden="true">&#128221;</span><span>Notas del proyecto</span>
+        </button>
+        <div id="em-det-imagen" class="em-det-hero"></div>
+        <!-- Botón de la hoja de redes: justo debajo del banner (empuja hacia abajo el nombre, la descripción y lo demás) -->
+        <div class="em-det-hoja-fila">
+          <button id="em-hoja-abrir" class="em-hoja-abrir" type="button">
+            <span class="em-hoja-abrir-ico" aria-hidden="true">&#128202;</span>
+            <span>Hoja principal</span>
+          </button>
+          <button id="em-hoja-abrir-2" class="em-hoja-abrir em-hoja-abrir-2" type="button">
+            <span class="em-hoja-abrir-ico" aria-hidden="true">&#128203;</span>
+            <span>Hoja secundaria</span>
+          </button>
+        </div>
+        <div class="em-det-titulo-fila">
+          <h3 id="em-det-nombre" class="em-det-nombre"></h3>
+          <span id="em-det-fecha" class="em-det-fecha"></span>
+        </div>
+        <p id="em-det-desc" class="em-det-desc"></p>
+        <div id="em-det-links-zona" class="em-det-links-zona" hidden>
+          <h4 class="em-det-subtitulo">Enlaces</h4>
+          <div id="em-det-links" class="em-det-links"></div>
+        </div>
+        <!-- Notas personales de esta empresa o proyecto (columna H «Notas» de la hoja) -->
+        <div id="em-det-notas-zona" class="em-det-notas-zona" hidden>
+          <h4 id="em-notas-titulo" class="em-det-subtitulo">📝 Mis notas</h4>
+          <div class="em-nota-barra">
+            <button id="em-nota-nueva" class="em-nota-btn-agregar" type="button">＋ Crear nota</button>
+            <span id="em-nota-estado" class="notas-estado em-nota-estado"></span>
+          </div>
+          <div id="em-nota-form" class="em-nota-form" hidden>
+            <h5 id="em-nota-form-titulo" class="em-nota-form-titulo">Nueva nota</h5>
+            <div class="em-nota-campos">
+              <label class="em-nota-campo">
+                <span>Nombre</span>
+                <input id="em-nota-nombre" class="em-nota-texto" type="text" maxlength="80" placeholder="Nombre de la nota" autocomplete="off" />
+              </label>
+              <label class="em-nota-campo">
+                <span>Fecha y hora de creación</span>
+                <input id="em-nota-fecha" class="em-nota-texto" type="datetime-local" />
+              </label>
+            </div>
+            <label class="em-nota-campo" hidden>
+              <span>Guardar en</span>
+              <select id="em-nota-destino" class="em-nota-texto">
+                <option value="sheets">Google Sheets (hasta 50,000 caracteres en total por empresa)</option>
+                <option value="drive">Google Drive (archivo .txt, hasta 1,000,000 por nota)</option>
+              </select>
+            </label>
+            <textarea id="em-nota-texto" class="em-nota-texto" rows="4" maxlength="1000000"
+                      placeholder="Escribe una nota personal sobre esta empresa o proyecto…" aria-label="Texto de la nota"></textarea>
+            <div id="em-nota-contador" class="em-nota-contador"></div>
+            <div class="em-nota-fila">
+              <button id="em-nota-agregar" class="em-nota-btn-agregar" type="button">Agregar nota</button>
+              <button id="em-nota-cancelar" class="em-nota-btn-sec" type="button" hidden>Cancelar</button>
+            </div>
+          </div>
+          <div id="em-notas-lista" class="em-notas-lista"></div>
+        </div>
+      </div>
+
+      <!-- Submenú de una red: se abre al presionar un recuadro de la zona de enlaces (de momento vacío) -->
+      <div id="em-red-sub" class="em-red-sub" hidden role="dialog" aria-modal="true" aria-labelledby="em-red-sub-nombre">
+        <div class="em-det-barra">
+          <button id="em-red-sub-volver" class="em-det-btn" type="button" aria-label="Volver al proyecto" title="Volver">&#8592;</button>
+        </div>
+        <div id="em-red-sub-cab" class="em-red-sub-cab" data-red="enlace">
+          <span id="em-red-sub-ico" class="em-red-sub-ico"></span>
+          <div class="em-red-sub-tit">
+            <h3 id="em-red-sub-nombre" class="em-red-sub-nombre"></h3>
+            <small id="em-red-sub-link" class="em-red-sub-link"></small>
+          </div>
+        </div>
+        <a id="em-red-sub-abrir" class="em-red-sub-abrir" target="_blank" rel="noopener noreferrer" hidden>Abrir enlace &#8599;</a>
+        <div id="em-red-sub-cuerpo" class="em-red-sub-cuerpo">
+          <p class="em-red-sub-vacio">Este submenú está vacío por ahora.</p>
+        </div>
+      </div>
+
+      <!-- Perfil del canal: se abre con «Hoja principal» (Videos) o «Hoja secundaria» (Shorts). Muestra las miniaturas de la hoja; el engrane lleva a la hoja de redes -->
+      <div id="em-canal" class="em-canal" hidden role="dialog" aria-modal="true" aria-labelledby="em-canal-nombre">
+        <div id="em-canal-scroll" class="em-canal-scroll">
+        <div class="em-det-barra">
+          <button id="em-canal-volver" class="em-det-btn" type="button" aria-label="Volver al proyecto" title="Volver">&#8592;</button>
+          <div class="em-canal-herr">
+            <button id="em-canal-recargar" class="em-det-btn" type="button" aria-label="Volver a leer los videos" title="Volver a leer los videos">&#8635;</button>
+            <button id="em-canal-ajustes" class="em-det-btn" type="button" aria-label="Abrir la hoja de redes (ajustes)" title="Hoja de redes (ajustes)">&#9881;&#xFE0E;</button>
+          </div>
+        </div>
+        <div id="em-canal-banner" class="em-canal-banner"></div>
+        <div class="em-canal-cab">
+          <div id="em-canal-avatar" class="em-canal-avatar"></div>
+          <div class="em-canal-info">
+            <h3 id="em-canal-nombre" class="em-canal-nombre"></h3>
+            <p id="em-canal-meta" class="em-canal-meta"></p>
+            <p id="em-canal-desc" class="em-canal-desc"></p>
+            <a id="em-canal-ver" class="em-canal-ver" target="_blank" rel="noopener noreferrer" hidden>&#9654; Ver canal &#8599;</a>
+          </div>
+        </div>
+        <div id="em-canal-tabs" class="em-canal-tabs" role="tablist" aria-label="Videos o Shorts">
+          <button type="button" class="em-canal-tab" role="tab" data-hoja="1" aria-selected="true">&#127916; Videos</button>
+          <button type="button" class="em-canal-tab" role="tab" data-hoja="2" aria-selected="false">&#9889; Shorts</button>
+        </div>
+        <!-- Botones de redes: solo se ven las miniaturas de la red elegida (los arma app.js) -->
+        <div id="em-canal-redes" class="em-canal-redes" role="group" aria-label="Red social"></div>
+        <!-- Sub botones de la red elegida: uno por cada columna de la hoja con etiqueta de red («YouTube: Lives»); los arma app.js -->
+        <div id="em-canal-subs" class="em-canal-subs" role="tablist" aria-label="Secciones de la red" hidden></div>
+        <p id="em-canal-estado" class="em-canal-estado" role="status"></p>
+        <div id="em-canal-grid" class="em-canal-grid"></div>
+        <nav id="em-canal-pags" class="em-canal-pags" aria-label="Páginas" hidden></nav>
+        </div>
+      </div>
+
+      <!-- Hoja de redes: una sola hoja con celdas de texto, parecida a Google Sheets (pestaña «Hoja Redes» de tu libro) -->
+      <div id="em-hoja" class="em-hoja" hidden role="dialog" aria-modal="true" aria-labelledby="em-hoja-titulo">
+        <div class="em-hoja-barra">
+          <button id="em-hoja-volver" class="em-hoja-icono" type="button" aria-label="Volver" title="Volver">&#8592;</button>
+          <h3 id="em-hoja-titulo" class="em-hoja-titulo">&#128202; Hoja de redes</h3>
+          <div class="em-hoja-selector" role="group" aria-label="Elegir hoja">
+            <button type="button" class="em-hoja-sel-btn" data-hoja="1" aria-pressed="true" title="Hoja 1 (principal)">1</button>
+            <button type="button" class="em-hoja-sel-btn" data-hoja="2" aria-pressed="false" title="Hoja 2 (secundaria)">2</button>
+          </div>
+          <button id="em-hoja-nota-esp" class="em-hoja-nota-btn" type="button" aria-label="Nota especial: redes, descripciones y hashtags" title="Nota especial: redes, descripciones y hashtags">&#11088;<span> Nota especial</span></button>
+          <span id="em-hoja-estado" class="notas-estado em-hoja-estado" role="status"></span>
+          <button id="em-hoja-recargar" class="em-hoja-icono" type="button" aria-label="Volver a leer la hoja" title="Volver a leer la hoja">&#8635;</button>
+          <button id="em-hoja-guardar" class="em-hoja-guardar" type="button">Guardar</button>
+        </div>
+        <div class="em-hoja-herr">
+          <button id="em-hoja-fila-mas" class="em-hoja-herr-btn" type="button">+ Fila</button>
+          <button id="em-hoja-filas-mas" class="em-hoja-herr-btn" type="button">+ 10 filas</button>
+          <button id="em-hoja-col-mas" class="em-hoja-herr-btn" type="button">+ Columna</button>
+          <button id="em-hoja-col-etiq" class="em-hoja-herr-btn" type="button" title="Convierte una columna en sub botón de YouTube, Facebook, Instagram… (o le quita la etiqueta)">&#127991;&#65039; Etiquetar columna</button>
+          <button id="em-hoja-col-quitar" class="em-hoja-herr-btn em-hoja-herr-peligro" type="button" title="Elige una columna para quitarla (pide confirmación)">&#128465; Quitar columna</button>
+          <button id="em-hoja-fila-quitar" class="em-hoja-herr-btn em-hoja-herr-peligro" type="button" title="Quita la fila donde está el cursor">&#128465; Quitar fila</button>
+          <span class="em-hoja-ayuda">Se guarda sola al escribir. Enter baja, Tab avanza. Arrastra sobre las celdas (o toca la letra de una columna) para seleccionar y usa Ctrl+C / Ctrl+V; arrastra el nombre de una columna para moverla.</span>
+        </div>
+        <div id="em-hoja-scroll" class="em-hoja-scroll">
+          <table id="em-hoja-tabla" class="em-hoja-tabla"></table>
+        </div>
+      </div>
+
+      <!-- Nota especial del proyecto: sus redes sociales + descripción y hashtags para YouTube, Facebook, Instagram y TikTok (se guarda como una nota del proyecto) -->
+      <div id="em-nesp" class="em-hoja em-nesp" hidden role="dialog" aria-modal="true" aria-labelledby="em-nesp-titulo">
+        <div class="em-hoja-barra">
+          <button id="em-nesp-volver" class="em-hoja-icono" type="button" aria-label="Volver a la hoja" title="Volver">&#8592;</button>
+          <h3 id="em-nesp-titulo" class="em-hoja-titulo">&#11088; Nota especial</h3>
+          <span id="em-nesp-estado" class="notas-estado em-hoja-estado" role="status"></span>
+          <button id="em-nesp-guardar" class="em-hoja-guardar" type="button">Guardar</button>
+        </div>
+        <div id="em-nesp-cuerpo" class="em-nesp-cuerpo"></div>
+      </div>
+
+      <!-- Notas del proyecto (primera vista): las notas del proyecto y las de cada notario en recuadros grandes, como Bazar o Deudas. El engrane abre la configuración (la pantalla de abajo) -->
+      <div id="em-nvista" class="em-red-sub em-npag em-nvista" hidden role="dialog" aria-modal="true" aria-labelledby="em-nv-titulo">
+        <div class="em-det-barra">
+          <button id="em-nv-volver" class="em-det-btn" type="button" aria-label="Volver al proyecto" title="Volver">&#8592;</button>
+          <button id="em-nv-config" class="em-det-btn" type="button" aria-label="Configuración de las notas (notarios y orden)" title="Configuración">&#9881;&#xFE0E;</button>
+        </div>
+        <div class="em-npag-cab">
+          <h3 id="em-nv-titulo" class="em-npag-titulo">&#128221; Notas del proyecto</h3>
+          <small id="em-nv-proyecto" class="em-npag-proyecto"></small>
+        </div>
+        <div class="em-npag-cuerpo">
+          <!-- Notario (varias notas dentro): se puede crear desde aquí, sin pasar por el engrane -->
+          <div class="em-npag-herr nv-herr">
+            <button id="em-nv-notario" class="notas-btn" type="button">&#128210; + Notario</button>
+          </div>
+          <p id="em-nv-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="em-nv-secciones"></div>
+        </div>
+      </div>
+
+      <!-- Configuración de las notas del proyecto (se abre con el engrane): notas, notarios, orden y posiciones; página con recuadros, como Deudas o Bazar (usa las mismas notas de la columna H «Notas» de cada empresa o proyecto) -->
+      <div id="em-npag" class="em-red-sub em-npag" hidden role="dialog" aria-modal="true" aria-labelledby="em-npag-titulo">
+        <div class="em-det-barra">
+          <button id="em-npag-volver" class="em-det-btn" type="button" aria-label="Volver al proyecto" title="Volver">&#8592;</button>
+        </div>
+        <div class="em-npag-cab">
+          <h3 id="em-npag-titulo" class="em-npag-titulo">&#128221; Notas del proyecto</h3>
+          <small id="em-npag-proyecto" class="em-npag-proyecto"></small>
+        </div>
+        <div class="em-npag-cuerpo">
+          <!-- Notarios (varias notas dentro) y botón «Mover»: cada recuadro lleva su número de posición abajo a la izquierda -->
+          <div class="em-npag-herr">
+            <button id="em-npag-notario" class="notas-btn" type="button">&#128210; + Notario</button>
+            <button id="em-npag-mover" class="notas-btn em-mover-btn" type="button" aria-pressed="false">&#8597; Mover</button>
+            <p id="em-npag-mover-ayuda" class="em-mover-ayuda" hidden>Toca una nota o un notario y escribe el n&uacute;mero de la posici&oacute;n a la que quieres moverlo.</p>
+          </div>
+          <p id="em-npag-estado" class="notas-estado proy-estado-lista"></p>
+          <div id="em-npag-chips" class="ej-chips"></div>
+        </div>
+      </div>
+
+      <!-- Ventana para agregar o editar una nota del proyecto -->
+      <div id="em-npag-form" class="notas-nueva modo-editar" hidden>
+        <h3 id="em-npag-form-titulo" class="notas-form-titulo">Nueva nota</h3>
+        <label class="notas-campo">
+          <span>Nombre</span>
+          <input id="em-npag-nombre" type="text" maxlength="80" placeholder="Ej. Ideas para el logo" autocomplete="off" />
+        </label>
+        <p id="em-npag-creada" class="notas-estado" hidden></p>
+        <label class="notas-campo">
+          <span>Etiqueta</span>
+          <select id="em-npag-etiqueta">
+            <option value="">Sin etiqueta (nota normal)</option>
+            <option value="Actividades">🎯 Tarea por terminar</option>
+            <option value="Trabajo">💼 Trabajo</option>
+          </select>
+        </label>
+        <!-- Anotaciones ya hechas en esta nota, cada una con su fecha y separadas por una línea delgada -->
+        <div id="em-npag-hist" class="em-npag-hist" hidden></div>
+        <label class="notas-campo">
+          <span id="em-npag-texto-etq">Nota</span>
+          <textarea id="em-npag-texto" rows="6" maxlength="1000000" placeholder="Escribe tu nota del proyecto…"></textarea>
+        </label>
+        <p class="em-npag-ayuda"><button id="em-npag-editar-todo" class="em-npag-enlace" type="button" hidden>✏ Editar todo el texto (corregir anotaciones anteriores)</button></p>
+        <div class="notas-fila">
+          <button id="em-npag-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="em-npag-finalizar" class="notas-btn hoy-btn-fin" type="button" hidden>✔ Marcar como finalizada</button>
+          <button id="em-npag-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="em-npag-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="em-npag-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+
+      <!-- Ventana de ajustes: agregar o editar una empresa o proyecto -->
+      <div id="em-form" class="notas-nueva proy-form modo-editar" hidden>
+        <h3 id="em-form-titulo" class="notas-form-titulo">Nueva empresa / proyecto</h3>
+        <div class="proy-form-cuerpo">
+          <div class="proy-imagen-col">
+            <div id="em-vista" class="proy-vista"></div>
+            <div class="proy-imagen-botones">
+              <button id="em-elegir-img" class="notas-btn notas-btn-sec" type="button">Elegir imagen</button>
+              <button id="em-quitar-img" class="notas-btn notas-btn-sec" type="button" hidden>Quitar imagen</button>
+            </div>
+            <input id="em-archivo" type="file" accept="image/*" hidden />
+            <div class="proy-url-img">
+              <input id="em-url-img" type="url" inputmode="url" maxlength="2000" autocomplete="off"
+                     placeholder="…o pega aquí el link de la imagen (imgbb)" aria-label="Link de la imagen" />
+              <button id="em-usar-url" class="notas-btn notas-btn-sec" type="button">Usar link</button>
+            </div>
+          </div>
+          <div class="proy-datos-col">
+            <label class="notas-campo">
+              <span>Nombre</span>
+              <input id="em-nombre" type="text" maxlength="120" placeholder="Nombre de la empresa o proyecto" autocomplete="off" />
+            </label>
+            <label class="notas-campo">
+              <span>Zona</span>
+              <select id="em-zona">
+                <option value="Proyectos">Proyectos</option>
+                <option value="Canales de Contenido">Canales de Contenido</option>
+                <option value="Aplicaciones">Aplicaciones</option>
+              </select>
+            </label>
+            <label id="em-grupo-campo" class="notas-campo">
+              <span>Tipo de proyecto</span>
+              <select id="em-grupo">
+                <option value="Personales">Personales</option>
+                <option value="Ajenos">Ajenos</option>
+              </select>
+            </label>
+            <label id="em-subgrupo-campo" class="notas-campo">
+              <span>Subtipo</span>
+              <select id="em-subgrupo"></select>
+            </label>
+            <label class="notas-campo">
+              <span>Fecha</span>
+              <input id="em-fecha" type="date" min="1999-02-02" max="2099-02-02" />
+            </label>
+            <label class="notas-campo">
+              <span>Link</span>
+              <input id="em-link" type="text" maxlength="2000" placeholder="https://…" autocomplete="off" />
+            </label>
+            <div id="em-link-vista" class="proy-links-vista"></div>
+            <label class="notas-campo">
+              <span>Descripción / Nota</span>
+              <textarea id="em-descripcion" rows="4" maxlength="1000000" placeholder="Describe la empresa o el proyecto…"></textarea>
+            </label>
+            <label class="notas-campo">
+              <span>Zona de links (uno por línea)</span>
+              <textarea id="em-links" rows="3" maxlength="3000" placeholder="https://…"></textarea>
+            </label>
+            <div id="em-links-vista" class="proy-links-vista"></div>
+          </div>
+        </div>
+        <div class="notas-fila">
+          <button id="em-guardar" class="notas-btn" type="button">Guardar</button>
+          <button id="em-cancelar" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+          <button id="em-borrar" class="notas-btn proy-btn-borrar" type="button" hidden>Eliminar</button>
+          <span id="em-form-estado" class="notas-estado"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- DÍA DE HOY (página; junta lo que tenga la fecha de hoy en las demás zonas: no tiene hoja propia) -->
+    <section id="seccion-hoy" class="seccion seccion-pagina" hidden>
+  <div id="panel-hoy" class="panel-notas panel-pagina" hidden>
+    <div class="notas-caja ejercicio-caja hoy-caja" role="dialog" aria-modal="true" aria-labelledby="hy-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#9728;&#65039;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#127769;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+
+      <header class="notas-cabecera">
+        <div class="hoy-titulos">
+          <h2 id="hy-titulo">Día de Hoy</h2>
+          <p id="hy-fecha" class="hoy-fecha"></p>
+        </div>
+        <div class="notas-cab-botones">
+          <button id="hy-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer lo de hoy en todas las zonas" aria-label="Actualizar día de hoy">&#8635;</button>
+          <button id="hy-cerrar" class="notas-btn-icono" type="button" aria-label="Cerrar día de hoy">&times;</button>
+        </div>
+      </header>
+
+      <div class="notas-cuerpo">
+        <div id="hy-sin-sesion" class="notas-aviso-sesion" hidden>
+          <p>Inicia sesión con tu cuenta de Google para ver lo que tienes registrado hoy.</p>
+          <button id="hy-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
+        </div>
+
+        <div id="hy-contenido">
+          <p id="hy-estado" class="notas-estado proy-estado-lista"></p>
+          <!-- Un grupo de recuadros por cada zona que tenga algo con la fecha de hoy (lo arma app.js) -->
+          <div id="hy-grupos"></div>
+        </div>
+      </div>
+
+      <!-- Información completa de un recuadro (solo lectura; para modificarlo se abre su zona) -->
+      <div id="hy-detalle" class="zona-vista" hidden>
+        <div class="zona-vista-caja" role="dialog" aria-modal="true" aria-labelledby="hy-detalle-nombre">
+          <div class="zona-vista-botones">
+            <button id="hy-detalle-cerrar" type="button" class="zona-vista-btn" aria-label="Cerrar" title="Cerrar">&times;</button>
+          </div>
+          <h3 id="hy-detalle-nombre" class="zona-vista-nombre"></h3>
+          <div id="hy-detalle-origen" class="zona-vista-fecha"></div>
+          <p id="hy-detalle-texto" class="zona-vista-texto"></p>
+          <div class="notas-fila">
+            <button id="hy-detalle-ir" class="notas-btn" type="button">Abrir zona</button>
+            <button id="hy-detalle-fin" class="notas-btn hoy-btn-fin" type="button" hidden>✔ Dar por finalizado</button>
+          </div>
+          <p id="hy-detalle-estado" class="notas-estado"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- PENDIENTES (id interno «actividades»; página, como Deudas y Bazar: recuadros + «Añadir»; la zona la arma app.js con la hoja «Notas» y las notas de proyectos con esta etiqueta) -->
+    <section id="actividades" class="seccion seccion-pagina" hidden>
+  <div id="panel-actividades" class="panel-notas panel-pagina">
+    <div class="notas-caja ejercicio-caja deudas-caja" role="region" aria-labelledby="actividades-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#127919;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128221;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+      <header class="notas-cabecera">
+        <h2 id="actividades-titulo">Pendientes <small style="font-weight:400;font-size:.6em;opacity:.8">(largo plazo)</small></h2>
+        <div class="notas-cab-botones">
+          <button id="actividades-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer de Google Sheets" aria-label="Actualizar Pendientes">&#8635;</button>
+        </div>
+      </header>
+      <div class="notas-cuerpo">
+        <div id="zona-actividades" class="zona-etiqueta"></div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- TRABAJO (página, como Deudas y Bazar: recuadros + «Añadir»; la zona la arma app.js con la hoja «Notas» y las notas de proyectos con esta etiqueta) -->
+    <section id="trabajo" class="seccion seccion-pagina" hidden>
+  <div id="panel-trabajo" class="panel-notas panel-pagina">
+    <div class="notas-caja ejercicio-caja deudas-caja" role="region" aria-labelledby="trabajo-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#128188;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128221;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+      <header class="notas-cabecera">
+        <h2 id="trabajo-titulo">Trabajo</h2>
+        <div class="notas-cab-botones">
+          <button id="trabajo-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer de Google Sheets" aria-label="Actualizar Trabajo">&#8635;</button>
+        </div>
+      </header>
+      <div class="notas-cuerpo">
+        <div id="zona-trabajo" class="zona-etiqueta"></div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- NOTAS (las más importantes). Arriba: tus notas personalizadas (etiqueta «Nota Importante»).
+         Abajo: las notas con la etiqueta «Favorito». Viven en la hoja «Notas» de Google Sheets. -->
+    <section id="seccion-notas-imp" class="seccion seccion-pagina" hidden>
+  <div id="panel-notas-imp" class="panel-notas panel-pagina">
+    <div class="notas-caja ejercicio-caja deudas-caja" role="region" aria-labelledby="notas-imp-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#128204;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128221;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+      <header class="notas-cabecera">
+        <h2 id="notas-imp-titulo">&#128204; Notas</h2>
+        <div class="notas-cab-botones">
+          <button id="notas-imp-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer de Google Sheets" aria-label="Actualizar Notas">&#8635;</button>
+        </div>
+      </header>
+      <div class="notas-cuerpo">
+        <div class="bazar-division" role="separator" aria-label="Favoritas">
+          <span class="bazar-division-linea" aria-hidden="true"></span>
+          <h3 class="bazar-division-titulo">&#11088; Favoritas</h3>
+          <span class="bazar-division-linea" aria-hidden="true"></span>
+        </div>
+        <div id="zona-notas-fav" class="zona-etiqueta"></div>
+        <div class="bazar-division" role="separator" aria-label="Mis notas">
+          <span class="bazar-division-linea" aria-hidden="true"></span>
+          <h3 class="bazar-division-titulo">&#128221; Mis notas</h3>
+          <span class="bazar-division-linea" aria-hidden="true"></span>
+        </div>
+        <div id="zona-notas-imp" class="zona-etiqueta"></div>
+      </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- TAREAS POR TERMINAR: todas las notas con la etiqueta «Actividades» de cualquier zona (Diario, Calendario,
+         proyectos, Notas…). El botón chico «Pendientes» queda para lo de largo plazo. -->
+    <section id="seccion-tareas-pend" class="seccion seccion-pagina" hidden>
+  <div id="panel-tareas-pend" class="panel-notas panel-pagina">
+    <div class="notas-caja ejercicio-caja deudas-caja" role="region" aria-labelledby="tareas-pend-titulo">
+      <div class="notas-decor" aria-hidden="true">
+        <span class="decor decor-1">&#9203;</span>
+        <span class="decor decor-2">&#10024;</span>
+        <span class="decor decor-3">&#128221;</span>
+        <span class="decor decor-4">&#9729;&#65039;</span>
+        <span class="decor decor-5">&#10024;</span>
+      </div>
+      <header class="notas-cabecera">
+        <h2 id="tareas-pend-titulo">&#9203; Tareas por Terminar</h2>
+        <div class="notas-cab-botones">
+          <button id="tareas-pend-actualizar" class="notas-btn-icono" type="button"
+                  title="Volver a leer de Google Sheets" aria-label="Actualizar Tareas por Terminar">&#8635;</button>
+        </div>
+      </header>
+      <div class="notas-cuerpo">
+        <div id="zona-tareas-pend" class="zona-etiqueta"></div>
+      </div>
+    </div>
+  </div>
+    </section>
+  </main>
+
+  <script src="config.js?v=69"></script>
+  <script src="app.js?v=130"></script>
+  <script src="voz.js?v=67"></script>
+  <script src="audio-vigia.js?v=1"></script>
+  <script src="guiones.js?v=1"></script>
+  <script type="module" src="firebase.js?v=64"></script>
+</body>
+</html>
