@@ -1,4 +1,4 @@
-// Service worker de Polo AI.
+// Service worker de Notas Polo.
 // 1) La app completa (index.html, app.js, styles.css...) se guarda en el dispositivo y SIEMPRE se abre desde esa copia,
 //    al instante, sin esperar a la red (antes se esperaba hasta 4 s por cada archivo cuando la señal era mala).
 // 2) Las actualizaciones se revisan en segundo plano (la página lo pide unos segundos después de abrir). Si hay una versión
@@ -6,7 +6,7 @@
 // 3) «sin-internet.html» queda solo como último recurso (si nunca se abrió la app con internet en este dispositivo).
 // 4) Sincronización en segundo plano (Background Sync): si quedan notas hechas sin internet, el navegador despierta este archivo
 //    al volver la conexión (aunque la ventana de la app esté cerrada) y las sube. Ver «subirColaEnSegundoPlano» al final.
-const CACHE = "polo-app-v10";
+const CACHE = "polo-app-v11";
 const PAGINA_OFFLINE = "sin-internet.html";
 const LIMITE_RED = 15000; // ms máximos por archivo al revisar actualizaciones en segundo plano
 
@@ -248,7 +248,7 @@ async function subirColaEnSegundoPlano() {
     if (!ventanas.length) {
       try {
         if (self.Notification && Notification.permission === "granted") {
-          await self.registration.showNotification("Polo AI", {
+          await self.registration.showNotification("Notas Polo", {
             body: "✓ " + subidas + (subidas === 1 ? " nota hecha sin internet ya quedó guardada" : " notas hechas sin internet ya quedaron guardadas"),
             icon: BASE + "icon-192.png",
             tag: "polo-cola-subida",

@@ -867,7 +867,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") cerrarLateral();
 });
 
-const CLAVE_SESION = "polo-ai-sesion";
+const CLAVE_SESION = "notas-polo-sesion";
 const cuentaSin = document.getElementById("cuenta-sin-sesion");
 const cuentaCon = document.getElementById("cuenta-con-sesion");
 const googleBoton = document.getElementById("google-boton");
@@ -967,7 +967,7 @@ async function llamarSesion(accion, credencial, extra) {
 
 // Nombre corto del dispositivo, para reconocerlo en la lista («Chrome en Android»…)
 function nombreDispositivo() {
-  if (esAppNativa()) return "App Polo AI en Android";
+  if (esAppNativa()) return "App Notas Polo en Android";
   const ua = navigator.userAgent || "";
   const nav = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox"
     : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Navegador";
@@ -4326,7 +4326,7 @@ function irANotaProyecto(d, nota) {
 }
 let cargandoZonas = false;
 
-// ---------- Inicio: las Tareas por Terminar (etiqueta «Actividades») en fila, debajo de «Polo AI» ----------
+// ---------- Inicio: las Tareas por Terminar (etiqueta «Actividades») en fila, debajo de «Notas Polo» ----------
 // Se ve solo en el menú principal. Incluye las notas de esa zona y las notas de proyectos con la misma etiqueta.
 function dibujarTareasInicio() {
   try {
@@ -5677,7 +5677,7 @@ let cuPagina = 0; // página actual (empieza en 0)
 let cuMoviendo = false; // modo «Mover»
 // El orden también se guarda en este dispositivo: si el Apps Script publicado es una versión vieja (o no hay conexión),
 // el orden se conserva aquí y se vuelve a intentar subir al actualizar.
-const CU_CLAVE_ORDEN_LOCAL = "polo-ai-cuentas-orden-local";
+const CU_CLAVE_ORDEN_LOCAL = "notas-polo-cuentas-orden-local";
 const cuPags = diEl("di-cu-pags");
 const cuPagInfo = diEl("di-cu-pag-info");
 
@@ -6276,7 +6276,7 @@ function cerrarVerCu() {
 // ----- «Claude»: anotar la hora en que vuelve la sesión de una cuenta y recibir un aviso -----
 // La hora se guarda en la hoja «Cuentas» (columnas F y G) junto con el registro de cuándo se cambió, así que se ve
 // igual en todos tus dispositivos. El aviso: en la app de Android se programa como notificación del sistema (suena con la
-// app cerrada); en el navegador solo llega mientras Polo AI esté abierta o en segundo plano.
+// app cerrada); en el navegador solo llega mientras Notas Polo esté abierta o en segundo plano.
 const cuVerClaude = diEl("di-cu-ver-claude");
 const clPanel = diEl("di-cu-claude");
 const clCuenta = diEl("di-cu-cl-cuenta");
@@ -6532,11 +6532,11 @@ function clMensajeAviso(permiso, hayHora) {
   if (!hayHora) return "";
   if (esAppNativa()) {
     return permiso === "granted"
-      ? "🔔 Aviso programado en este celular: llegará a la hora aunque la app esté cerrada. Si no llega, en Ajustes del celular → Apps → Polo AI → Batería, elige «Sin restricciones»."
-      : "⚠️ Falta el permiso de notificaciones: actívalo en Ajustes del celular → Apps → Polo AI → Notificaciones.";
+      ? "🔔 Aviso programado en este celular: llegará a la hora aunque la app esté cerrada. Si no llega, en Ajustes del celular → Apps → Notas Polo → Batería, elige «Sin restricciones»."
+      : "⚠️ Falta el permiso de notificaciones: actívalo en Ajustes del celular → Apps → Notas Polo → Notificaciones.";
   }
   if (permiso === "granted") {
-    return "🔔 Aviso listo. En el navegador solo llega mientras Polo AI esté abierta o en segundo plano. Para que llegue con el celular bloqueado, abre una vez la app de Android de Polo AI: ahí se programa como notificación del sistema.";
+    return "🔔 Aviso listo. En el navegador solo llega mientras Notas Polo esté abierta o en segundo plano. Para que llegue con el celular bloqueado, abre una vez la app de Android de Notas Polo: ahí se programa como notificación del sistema.";
   }
   return "⚠️ Este navegador no tiene permiso para avisar (" + (permiso || "no disponible") + "). La hora sí se guardó.";
 }
@@ -6613,7 +6613,7 @@ async function cuClaudeNativasSync(lista) {
     if (previos.length) await nativo("LocalNotifications", "cancel", { notifications: previos.map((id) => ({ id })) });
     if (deseadas.length && (await nativoPermisoNotif()) === "granted") {
       await nativo("LocalNotifications", "createChannel", {
-        id: NATIVO_CANAL, name: "Avisos de tareas", description: "Notificaciones diarias de Polo AI",
+        id: NATIVO_CANAL, name: "Avisos de tareas", description: "Notificaciones diarias de Notas Polo",
         importance: 4, visibility: 1, vibration: true, lights: true, lightColor: "#7A44D6",
       });
       await nativo("LocalNotifications", "schedule", {
@@ -8112,7 +8112,7 @@ let empresas = []; // [{ id, nombre, fecha, link, imagen, descripcion, links, zo
 // ----- Mover proyectos: botón «Mover Proyectos» (cada recuadro muestra su número de posición: 1, 2, 3...) -----
 // El orden se guarda en la hoja (columna L «Orden»); además queda una copia en este dispositivo por si el Apps Script
 // publicado es una versión vieja o no hay conexión (se vuelve a intentar al actualizar).
-const CLAVE_ORDEN_LOCAL_EM = "polo-ai-empresas-orden-local";
+const CLAVE_ORDEN_LOCAL_EM = "notas-polo-empresas-orden-local";
 const emBtnMover = emEl("em-mover");
 const emMoverAyuda = emEl("em-mover-ayuda");
 let emMoviendo = false;
@@ -8199,9 +8199,9 @@ const ZONAS_EM = [
   { nombre: "Canales de Contenido", icono: "📺", uno: "canal de contenido", nuevo: "Nuevo canal de contenido", editar: "Editar canal de contenido" },
   { nombre: "Aplicaciones", icono: "📱", uno: "aplicación", nuevo: "Nueva aplicación", editar: "Editar aplicación" },
 ];
-const CLAVE_ZONA_EM = "polo-ai-empresas-zona";
+const CLAVE_ZONA_EM = "notas-polo-empresas-zona";
 // Copia local de la zona de cada elemento: respaldo por si el Apps Script publicado aún es la versión vieja (sin columna «Zona»)
-const CLAVE_ZONAS_LOCAL_EM = "polo-ai-empresas-zonas-local";
+const CLAVE_ZONAS_LOCAL_EM = "notas-polo-empresas-zonas-local";
 function emZonasLocales() {
   try { return JSON.parse(localStorage.getItem(CLAVE_ZONAS_LOCAL_EM)) || {}; } catch (e) { return {}; }
 }
@@ -8221,15 +8221,15 @@ const emZonaInfo = (nombre) => ZONAS_EM.find((z) => z.nombre === nombre) || ZONA
 const emZonaDe = (d) => emZonaInfo(d && d.zona).nombre;
 // Dentro de «Proyectos» hay dos grupos: Personales y Ajenos (columna J «Grupo»; lo vacío cuenta como Personales)
 const GRUPOS_EM = ["Personales", "Ajenos"];
-const CLAVE_GRUPO_EM = "polo-ai-empresas-grupo";
+const CLAVE_GRUPO_EM = "notas-polo-empresas-grupo";
 const emGrupoDe = (d) => (d && GRUPOS_EM.indexOf(d.grupo) !== -1 ? d.grupo : GRUPOS_EM[0]);
 // Cada grupo se divide en dos subtipos (columna K «Subgrupo»; lo vacío cuenta como el primero)
 const SUBGRUPOS_EM = {
   Personales: [{ nombre: "Míos", icono: "⭐" }, { nombre: "Familiares", icono: "👨‍👩‍👧" }],
   Ajenos: [{ nombre: "Amigos", icono: "🧑‍🤝‍🧑" }, { nombre: "Clientes", icono: "💼" }],
 };
-const CLAVE_SUBGRUPO_EM = "polo-ai-empresas-subgrupo"; // el subgrupo que estás viendo en cada grupo
-const CLAVE_SUBGRUPOS_LOCAL_EM = "polo-ai-empresas-subgrupos-local"; // respaldo por si el Apps Script publicado es una versión vieja sin la columna K
+const CLAVE_SUBGRUPO_EM = "notas-polo-empresas-subgrupo"; // el subgrupo que estás viendo en cada grupo
+const CLAVE_SUBGRUPOS_LOCAL_EM = "notas-polo-empresas-subgrupos-local"; // respaldo por si el Apps Script publicado es una versión vieja sin la columna K
 const emSubgruposDe = (grupo) => (SUBGRUPOS_EM[grupo] || SUBGRUPOS_EM[GRUPOS_EM[0]]).map((x) => x.nombre);
 const emSubgrupoValido = (grupo, s) => (emSubgruposDe(grupo).indexOf(s) !== -1 ? s : emSubgruposDe(grupo)[0]);
 const emSubgrupoDe = (d) => emSubgrupoValido(emGrupoDe(d), d && d.subgrupo);
@@ -11546,7 +11546,7 @@ function notasDeProyecto(d) {
 // (columna M «OrdenNotas» del proyecto); además queda una copia en este dispositivo por si el Apps Script publicado
 // es una versión vieja o no hay conexión (se vuelve a intentar al abrir las notas).
 var npRedibujarHook = null; // lo usa la zona de notarios para repintar estos recuadros cuando cambian
-const CLAVE_ORDEN_NP = "polo-ai-notas-proy-orden";
+const CLAVE_ORDEN_NP = "notas-polo-notas-proy-orden";
 const npBtnNotario = emEl("em-npag-notario");
 const npBtnMover = emEl("em-npag-mover");
 const npMoverAyuda = emEl("em-npag-mover-ayuda");
@@ -14694,7 +14694,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ---------- App de Android (Capacitor): inicio de sesión nativo y alarmas reales del sistema ----------
-// La página se abre dentro de la app «Polo AI» (carpeta android del proyecto). Allí existe window.Capacitor y se pueden
+// La página se abre dentro de la app «Notas Polo» (carpeta android del proyecto). Allí existe window.Capacitor y se pueden
 // llamar los plugins nativos directamente. En un navegador normal nada de esto se activa (esAppNativa() es false).
 function esAppNativa() {
   try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.nativePromise); } catch (e) { return false; }
@@ -14761,7 +14761,7 @@ async function tdNativasSync(forzar) {
   try {
     if ((await nativoPermisoNotif()) !== "granted") return; // sin permiso no se programa nada (se reintenta después)
     await nativo("LocalNotifications", "createChannel", {
-      id: NATIVO_CANAL, name: "Avisos de tareas", description: "Notificaciones diarias de Polo AI",
+      id: NATIVO_CANAL, name: "Avisos de tareas", description: "Notificaciones diarias de Notas Polo",
       importance: 4, visibility: 1, vibration: true, lights: true, lightColor: "#7A44D6",
     });
     nativo("LocalNotifications", "deleteChannel", { id: NATIVO_CANAL_VIEJO }).catch(() => {});
@@ -14772,7 +14772,7 @@ async function tdNativasSync(forzar) {
           const p = t.hora.split(":").map(Number);
           return {
             id: nativoIdNumerico(t.id),
-            title: t.fijo ? "📓 Escribir Diario" : "🔔 " + t.hora + " · Polo AI",
+            title: t.fijo ? "📓 Escribir Diario" : "🔔 " + t.hora + " · Notas Polo",
             body: t.fijo ? "Son las 10:00 pm. Toca para escribir tu nota de hoy." : t.texto.slice(0, 200),
             channelId: NATIVO_CANAL,
             smallIcon: "ic_stat_polo",
@@ -15320,7 +15320,7 @@ async function tdNotificar(t) {
     const reg = await navigator.serviceWorker.getRegistration();
     if (!reg) return;
     await reg.showNotification(t.fijo ? "📓 Escribir Diario" : "🔔 " + t.hora + " · " + t.texto, {
-      body: t.fijo ? "Son las 10:00 pm. Toca para escribir tu nota de hoy." : "Toca para abrir Polo AI",
+      body: t.fijo ? "Son las 10:00 pm. Toca para escribir tu nota de hoy." : "Toca para abrir Notas Polo",
       icon: new URL("imagenes/perfil.webp", document.baseURI).href, // la flor de loto
       tag: "polo-alarma-" + t.id,
       renotify: true,
@@ -15500,12 +15500,12 @@ document.getElementById("td-activar").addEventListener("click", async () => {
   }
   tdInfo.textContent = esAppNativa()
     ? (permiso === "granted"
-      ? "🔔 Avisos programados en el sistema: llegan todos los días a su hora (Escribir Diario a las 10:00 pm) aunque la app esté cerrada. Si alguno no llega, en Ajustes del celular → Apps → Polo AI → Batería, elige «Sin restricciones»."
-      : "⚠️ Falta el permiso de notificaciones: actívalo en Ajustes del celular → Apps → Polo AI → Notificaciones.")
+      ? "🔔 Avisos programados en el sistema: llegan todos los días a su hora (Escribir Diario a las 10:00 pm) aunque la app esté cerrada. Si alguno no llega, en Ajustes del celular → Apps → Notas Polo → Batería, elige «Sin restricciones»."
+      : "⚠️ Falta el permiso de notificaciones: actívalo en Ajustes del celular → Apps → Notas Polo → Notificaciones.")
     :
     "🔔 Avisos listos en este " + (TD_ES_ANDROID ? "celular Android" : "dispositivo") + ". Notificaciones: " +
     (permiso === "granted" ? "permitidas (te mandé una de prueba)" : "no permitidas (" + permiso + ")") +
-    ". En el navegador llegan mientras Polo AI esté abierta o en segundo plano; con la app cerrada del todo solo la app de Android puede avisar.";
+    ". En el navegador llegan mientras Notas Polo esté abierta o en segundo plano; con la app cerrada del todo solo la app de Android puede avisar.";
   if (!esAppNativa() && permiso === "granted") tdNotificar({ id: "prueba", hora: "", texto: "Así se verán tus avisos 🪷" });
 });
 const tdPantalla = document.getElementById("td-pantalla");
@@ -16345,7 +16345,7 @@ cargarDatos();
       avisoVersion.setAttribute("role", "status");
       avisoVersion.style.cssText = "position:fixed;left:12px;right:12px;bottom:16px;z-index:99999;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;color:#fff;background:#4a2685;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 .9rem system-ui,sans-serif";
       const t = document.createElement("span");
-      t.textContent = "Hay una versión nueva de Polo AI";
+      t.textContent = "Hay una versión nueva de Notas Polo";
       const mk = (txt, fondo, fn) => {
         const b = document.createElement("button");
         b.type = "button";

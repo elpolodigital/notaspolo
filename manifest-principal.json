@@ -1,8 +1,8 @@
 {
-  "id": "polo-ai-principal",
-  "name": "Polo AI",
-  "short_name": "Polo AI",
-  "description": "Polo AI: calendario, notas, diario, proyectos y más.",
+  "id": "notas-polo-principal",
+  "name": "Notas Polo",
+  "short_name": "Notas Polo",
+  "description": "Notas Polo: calendario, notas, diario, proyectos y más.",
   "start_url": "index.html",
   "scope": ".",
   "display": "standalone",

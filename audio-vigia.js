@@ -1,4 +1,4 @@
-// ---------- Vigía de audio de Polo AI ----------
+// ---------- Vigía de audio de Notas Polo ----------
 // Avisa si una app POCO COMÚN empieza a sonar o a estar activa en segundo plano. Solo OBSERVA:
 // no pausa, no silencia y no cierra nada de otras apps, y no guarda qué apps usas (solo cuenta
 // cuántas suenan; únicamente los avisos quedan en un historial local de 50 como máximo).
@@ -353,7 +353,7 @@
       chkAnon.checked = aj.anonimos;
       pintarAprobadas();
       if (!puente) {
-        plataforma.textContent = "Aquí no puedo ver otras apps: un navegador no lo permite por seguridad. El vigía funciona en la app de Android de Polo AI (y, más adelante, en la de Windows).";
+        plataforma.textContent = "Aquí no puedo ver otras apps: un navegador no lo permite por seguridad. El vigía funciona en la app de Android de Notas Polo (y, más adelante, en la de Windows).";
         chkActivo.disabled = chkAnon.disabled = true;
         bloqueAndroid.hidden = true;
         decir(resumen, "");

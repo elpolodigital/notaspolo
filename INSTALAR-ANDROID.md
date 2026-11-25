@@ -51,7 +51,7 @@ reproductor (Play Store o no) **sin** pedir el permiso `QUERY_ALL_PACKAGES`, que
 <service
     android:name=".PoloAudioListener"
     android:exported="true"
-    android:label="Polo AI · Vigía de audio"
+    android:label="Notas Polo · Vigía de audio"
     android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
     <intent-filter>
         <action android:name="android.service.notification.NotificationListenerService" />
@@ -69,12 +69,12 @@ empaquetada** (no la carga desde GitHub Pages), copia también esos archivos a l
 
 ## 5. Activarlo en el celular
 
-1. Abre Polo AI → menú ☰ → **🛡️ Vigía de audio**.
+1. Abre Notas Polo → menú ☰ → **🛡️ Vigía de audio**.
 2. Marca **Activar el vigía**.
-3. Pulsa **Dar acceso en Ajustes** y activa **Polo AI** en «Acceso a notificaciones».
+3. Pulsa **Dar acceso en Ajustes** y activa **Notas Polo** en «Acceso a notificaciones».
    - Si instalaste el APK a mano, en Android 13 o superior puede aparecer «Ajuste restringido». Se quita en
-     Ajustes → Apps → Polo AI → ⋮ → **Permitir ajustes restringidos**, y luego se da el acceso.
-4. En Ajustes → Apps → Polo AI → Batería, elige **Sin restricciones**; si no, el fabricante puede cerrar el servicio
+     Ajustes → Apps → Notas Polo → ⋮ → **Permitir ajustes restringidos**, y luego se da el acceso.
+4. En Ajustes → Apps → Notas Polo → Batería, elige **Sin restricciones**; si no, el fabricante puede cerrar el servicio
    y no llegarán avisos con la app cerrada (la app ya da este mismo consejo para las alarmas).
 
 ## 6. Qué probar (una lista corta)
@@ -87,11 +87,11 @@ empaquetada** (no la carga desde GitHub Pages), copia también esos archivos a l
 | Instala una app de audio poco común con un APK y reprodúcela | **Alerta** roja (con la app cerrada, notificación del sistema). |
 | Pulsa **Es normal** en un aviso y vuelve a reproducirla | Ya no avisa; aparece en «Marcadas como normales». |
 | Con el vigía apagado, reproduce cualquier cosa | Nada. |
-| Mientras suena música de otra app, usa 🎤 o 🎵 de Polo AI | La música puede pausarse un momento (ver nota de abajo). |
+| Mientras suena música de otra app, usa 🎤 o 🎵 de Notas Polo | La música puede pausarse un momento (ver nota de abajo). |
 
 ## Nota: lo que NO controla el vigía
 
-El vigía nunca toca el audio de otras apps. Pero tres funciones de Polo AI **sí pueden interrumpirlo un momento, y
+El vigía nunca toca el audio de otras apps. Pero tres funciones de Notas Polo **sí pueden interrumpirlo un momento, y
 solo cuando tú las usas**: el dictado del 🎤 (Android pausa o baja la música mientras escucha), la lectura en voz alta
 de respuestas (🔊) y las alarmas de tareas. Son comportamiento normal de Android, no se pueden evitar desde una
 página web y no cierran ningún proceso.

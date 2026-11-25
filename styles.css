@@ -1781,7 +1781,7 @@ button.cal-dia { font-family: inherit; color: var(--texto); padding: 0; }
 }
 .ej-chip.ej-chip-finalizada .ej-chip-fecha { color: #1e7a48; }
 
-/* ---------- Polo AI por voz (botón 🎤, ventana y tarjeta de confirmación) ---------- */
+/* ---------- Notas Polo por voz (botón 🎤, ventana y tarjeta de confirmación) ---------- */
 .pv-fab {
   position: fixed;
   right: 18px;
@@ -3846,7 +3846,7 @@ body.en-seccion .menu { display: none; }
 #di-nombre[readonly] { opacity: 0.75; cursor: default; }
 
 
-/* ---------- Inicio: Tareas por Terminar debajo de «Polo AI», en fila de izquierda a derecha ---------- */
+/* ---------- Inicio: Tareas por Terminar debajo de «Notas Polo», en fila de izquierda a derecha ---------- */
 .inicio-tareas { max-width: 788px; margin: -6px auto 16px; text-align: left; }
 .inicio-tareas[hidden] { display: none; }
 body.en-seccion .inicio-tareas { display: none; } /* solo se ve en el menú principal */

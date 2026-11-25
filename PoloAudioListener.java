@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Vigía de audio de Polo AI.
+ * Vigía de audio de Notas Polo.
  *
  * SOLO OBSERVA: nunca pide el foco de audio, nunca pausa, silencia ni cierra nada de otras apps.
  * Usa el permiso «Acceso a notificaciones» únicamente porque Android exige ese permiso para poder ver

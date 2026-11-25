@@ -1,4 +1,4 @@
-// ---------- Polo AI por voz ----------
+// ---------- Notas Polo por voz ----------
 // Intérprete LOCAL de órdenes (sin IA externa, sin llaves, sin enviar datos a nadie).
 //   1) Dictas o escribes una orden:  «crea una nota en deudas a fecha de hoy que diga …»
 //   2) El intérprete saca la zona, la fecha, el nombre y el texto.
@@ -521,8 +521,8 @@
     // Botón flotante
     const fab = el("button", "pv-fab", "🎤");
     fab.type = "button";
-    fab.title = "Polo AI: crear notas y preguntar por voz";
-    fab.setAttribute("aria-label", "Abrir Polo AI por voz");
+    fab.title = "Notas Polo: crear notas y preguntar por voz";
+    fab.setAttribute("aria-label", "Abrir Notas Polo por voz");
     document.body.appendChild(fab);
 
     // Ventana
@@ -531,7 +531,7 @@
     modal.innerHTML = `
       <div class="pv-caja" role="dialog" aria-modal="true" aria-labelledby="pv-titulo">
         <div class="pv-cab">
-          <h3 id="pv-titulo" class="pv-titulo">🎤 Polo AI</h3>
+          <h3 id="pv-titulo" class="pv-titulo">🎤 Notas Polo</h3>
           <button type="button" class="pv-cerrar" aria-label="Cerrar">&times;</button>
         </div>
         <div class="pv-sin-sesion" hidden>
