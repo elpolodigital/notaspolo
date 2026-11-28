@@ -75,3 +75,20 @@
 .rs-img-botones { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .rs-img-botones .notas-btn { padding: 6px 10px; font-size: 0.82rem; }
 @media (max-width: 360px) { .rs-fila-nombre-img { grid-template-columns: 1fr; } }
+
+/* Plataforma: cuadrados-botón, 3 por fila (3 arriba, 2 abajo) */
+.rs-plat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 330px; }
+.rs-plat-btn {
+  aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px;
+  font: inherit; font-weight: 700; color: var(--nb-texto, #1d3a5c); cursor: pointer; background: #fff;
+  border: 2px solid var(--nb-borde, #bcd9f3); border-radius: 14px; transition: background 0.15s, transform 0.1s;
+}
+.rs-plat-btn:hover { background: #eaf3fc; }
+.rs-plat-btn:active { transform: scale(0.96); }
+.rs-plat-btn.on { color: #fff; background: var(--nb-acento, #4f94d4); border-color: var(--nb-acento-oscuro, #3a7ebd); }
+.rs-plat-emoji { font-size: 1.9rem; line-height: 1; }
+.rs-plat-nombre { font-size: 0.78rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+
+/* Zona de la imagen: acepta arrastrar y soltar */
+.rs-img-zona { padding: 8px; border: 2px dashed var(--nb-borde, #bcd9f3); border-radius: 14px; transition: background 0.15s, border-color 0.15s; }
+.rs-img-zona.arrastrando { background: #eaf3fc; border-color: var(--nb-acento, #4f94d4); }

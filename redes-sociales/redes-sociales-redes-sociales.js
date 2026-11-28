@@ -11,7 +11,7 @@
 
   var PLATAFORMAS = [
     ["YouTube", "\u25B6\uFE0F"], ["TikTok", "\uD83C\uDFB5"], ["Instagram", "\uD83D\uDCF8"], ["Facebook", "\uD83D\uDC4D"],
-    ["X", "\u2716\uFE0F"], ["Threads", "\uD83E\uDDF5"], ["Twitch", "\uD83C\uDFAE"], ["WhatsApp", "\uD83D\uDCAC"], ["Otra", "\uD83C\uDF10"],
+    ["X", "\u2716\uFE0F"], ["Threads", "\uD83E\uDDF5"], ["Twitch", "\uD83C\uDFAE"], ["WhatsApp", "\uD83D\uDCAC"], ["P\u00E1gina web", "\uD83D\uDDA5\uFE0F"], ["Otra", "\uD83C\uDF10"],
   ];
   function emojiDe(p) {
     for (var i = 0; i < PLATAFORMAS.length; i++) if (PLATAFORMAS[i][0] === p) return PLATAFORMAS[i][1];
@@ -298,12 +298,23 @@
   function formRed(red) {
     var m = modal(red ? "Editar red social" : "Agregar red social");
     var nombre = entrada(red && red.nombre, 80, "Nombre de la cuenta");
-    var plat = el("select", "rs-select");
-    PLATAFORMAS.forEach(function (p) {
-      var o = el("option", "", p[1] + " " + p[0]); o.value = p[0];
-      if ((red ? red.plataforma : "YouTube") === p[0]) o.selected = true;
-      plat.appendChild(o);
-    });
+    // Plataforma: cuadrados-botón (3 arriba y 2 abajo). Si la red ya tenía otra plataforma (X, Twitch…), se conserva como un cuadrado más.
+    var plat = { value: red ? red.plataforma : "YouTube" };
+    var OPC = ["YouTube", "Facebook", "Instagram", "TikTok", "P\u00E1gina web"];
+    if (OPC.indexOf(plat.value) < 0) OPC.push(plat.value);
+    var gridPlat = el("div", "rs-plat-grid");
+    function pintarPlat() {
+      gridPlat.textContent = "";
+      OPC.forEach(function (nom) {
+        var b = el("button", "rs-plat-btn" + (nom === plat.value ? " on" : "")); b.type = "button";
+        b.setAttribute("aria-pressed", nom === plat.value ? "true" : "false");
+        b.appendChild(el("span", "rs-plat-emoji", emojiDe(nom)));
+        b.appendChild(el("span", "rs-plat-nombre", nom));
+        b.onclick = function () { plat.value = nom; pintarPlat(); };
+        gridPlat.appendChild(b);
+      });
+    }
+    pintarPlat();
     var link = entrada(red && red.link, 2000, "https://…");
     link.type = "url";
     var desc = el("textarea", "rs-area");
@@ -323,32 +334,59 @@
         var previa = document.createElement("img");
         previa.alt = "Imagen"; previa.src = nueva.vista;
         vista.appendChild(previa);
-      } else if (!(src && imagenEn(vista, src, "Imagen"))) vista.textContent = "Sin imagen";
+      } else if (!(src && imagenEn(vista, src, "Imagen"))) vista.textContent = "Arrastra aquí una imagen";
       elegir.textContent = src ? "Cambiar imagen" : "Elegir imagen";
       quitar.hidden = !src;
     }
     elegir.onclick = function () { archivo.click(); };
     quitar.onclick = function () { nueva = null; urlImg = ""; archivo.value = ""; pintarImg(); };
     var estado = el("span", "rs-estado");
-    archivo.onchange = function () {
-      var f = archivo.files && archivo.files[0];
+    function procesarArchivo(f) {
       if (!f) return;
+      if (!/^image\//i.test(f.type || "")) { estado.className = "rs-estado error"; estado.textContent = "Ese archivo no es una imagen"; return; }
       estado.className = "rs-estado"; estado.textContent = "Preparando imagen…";
       leerImagenReducida(f).then(function (r) { nueva = r; estado.textContent = ""; pintarImg(); })
         .catch(function (e) { estado.className = "rs-estado error"; estado.textContent = e.message; });
-    };
+    }
+    archivo.onchange = function () { procesarArchivo(archivo.files && archivo.files[0]); };
     var fila = el("div", "rs-img-fila");
     var botonesImg = el("div", "rs-img-botones");
     botonesImg.appendChild(elegir); botonesImg.appendChild(quitar);
     fila.appendChild(vista); fila.appendChild(botonesImg); fila.appendChild(archivo);
     pintarImg();
 
-    var filaArriba = el("div", "rs-fila-nombre-img"); // izquierda: nombre (mitad del largo) · derecha: imagen
-    filaArriba.appendChild(campo("Nombre", nombre));
-    var lblImg = el("div", "rs-campo", "Imagen"); lblImg.appendChild(fila);
+    var filaArriba = el("div", "rs-fila-nombre-img"); // izquierda: imagen · derecha: nombre (mitad del largo)
+    var lblImg = el("div", "rs-campo rs-img-zona", "Imagen"); lblImg.appendChild(fila);
     filaArriba.appendChild(lblImg);
+    filaArriba.appendChild(campo("Nombre", nombre));
     m.caja.appendChild(filaArriba);
-    m.caja.appendChild(campo("Plataforma", plat));
+    var lblPlat = el("div", "rs-campo", "Plataforma"); lblPlat.appendChild(gridPlat);
+    m.caja.appendChild(lblPlat);
+
+    // Arrastrar una imagen desde una carpeta de la PC y soltarla en la ventana (la zona de la imagen se resalta)
+    var fondoModal = m.caja.parentNode;
+    function tieneArchivos(ev) {
+      var t = ev.dataTransfer && ev.dataTransfer.types;
+      if (!t) return false;
+      for (var i = 0; i < t.length; i++) if (t[i] === "Files") return true;
+      return false;
+    }
+    fondoModal.addEventListener("dragenter", function (ev) { if (tieneArchivos(ev)) { ev.preventDefault(); lblImg.classList.add("arrastrando"); } });
+    fondoModal.addEventListener("dragover", function (ev) {
+      if (!tieneArchivos(ev)) return;
+      ev.preventDefault();
+      if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+      lblImg.classList.add("arrastrando");
+    });
+    fondoModal.addEventListener("dragleave", function (ev) {
+      if (!ev.relatedTarget || !fondoModal.contains(ev.relatedTarget)) lblImg.classList.remove("arrastrando");
+    });
+    fondoModal.addEventListener("drop", function (ev) {
+      if (!tieneArchivos(ev)) return;
+      ev.preventDefault(); // así el navegador no abre la imagen en otra pestaña
+      lblImg.classList.remove("arrastrando");
+      procesarArchivo(ev.dataTransfer.files && ev.dataTransfer.files[0]);
+    });
     m.caja.appendChild(campo("Link de la cuenta o canal", link));
     m.caja.appendChild(campo("Descripción", desc));
 
