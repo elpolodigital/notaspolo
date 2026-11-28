@@ -297,7 +297,7 @@
 
   function formRed(red) {
     var m = modal(red ? "Editar red social" : "Agregar red social");
-    var nombre = entrada(red && red.nombre, 80, "Nombre (por ejemplo: Canal de cocina)");
+    var nombre = entrada(red && red.nombre, 80, "Nombre de la cuenta");
     var plat = el("select", "rs-select");
     PLATAFORMAS.forEach(function (p) {
       var o = el("option", "", p[1] + " " + p[0]); o.value = p[0];
@@ -319,7 +319,11 @@
     function pintarImg() {
       vista.textContent = "";
       var src = nueva ? nueva.vista : urlImg;
-      if (!(src && imagenEn(vista, src, "Imagen"))) vista.textContent = "Sin imagen";
+      if (nueva) { // imagen recién elegida (todavía no subida): es un data:, se muestra directo
+        var previa = document.createElement("img");
+        previa.alt = "Imagen"; previa.src = nueva.vista;
+        vista.appendChild(previa);
+      } else if (!(src && imagenEn(vista, src, "Imagen"))) vista.textContent = "Sin imagen";
       elegir.textContent = src ? "Cambiar imagen" : "Elegir imagen";
       quitar.hidden = !src;
     }
@@ -334,14 +338,18 @@
         .catch(function (e) { estado.className = "rs-estado error"; estado.textContent = e.message; });
     };
     var fila = el("div", "rs-img-fila");
-    fila.appendChild(vista); fila.appendChild(elegir); fila.appendChild(quitar); fila.appendChild(archivo);
+    var botonesImg = el("div", "rs-img-botones");
+    botonesImg.appendChild(elegir); botonesImg.appendChild(quitar);
+    fila.appendChild(vista); fila.appendChild(botonesImg); fila.appendChild(archivo);
     pintarImg();
 
-    m.caja.appendChild(campo("Nombre", nombre));
+    var filaArriba = el("div", "rs-fila-nombre-img"); // izquierda: nombre (mitad del largo) · derecha: imagen
+    filaArriba.appendChild(campo("Nombre", nombre));
+    var lblImg = el("div", "rs-campo", "Imagen"); lblImg.appendChild(fila);
+    filaArriba.appendChild(lblImg);
+    m.caja.appendChild(filaArriba);
     m.caja.appendChild(campo("Plataforma", plat));
     m.caja.appendChild(campo("Link de la cuenta o canal", link));
-    var lblImg = el("div", "rs-campo", "Imagen"); lblImg.appendChild(fila);
-    m.caja.appendChild(lblImg);
     m.caja.appendChild(campo("Descripción", desc));
 
     var pie = el("div", "rs-modal-pie");
@@ -379,7 +387,9 @@
         else { E.redes.push(datos); E.sel = datos.id; E.zona = "videos"; }
         m.cerrar(); dibujar();
       } catch (e) {
+        console.error("Redes sociales (guardar):", e);
         estado.className = "rs-estado error"; estado.textContent = "Error: " + (e.message || e);
+        if (estado.scrollIntoView) estado.scrollIntoView({ block: "nearest" });
         ocupado(false);
       }
     };

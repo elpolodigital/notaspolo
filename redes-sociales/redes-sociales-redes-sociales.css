@@ -69,3 +69,9 @@
 .rs-modal-pie .rs-espacio { flex: 1; }
 .rs-peligro { color: #c0392b !important; }
 @media (max-width: 480px) { .rs-item-mini { width: 88px; } }
+
+/* Ventana «Agregar red social»: nombre a la mitad del largo y, a su derecha, la imagen */
+.rs-fila-nombre-img { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.rs-img-botones { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rs-img-botones .notas-btn { padding: 6px 10px; font-size: 0.82rem; }
+@media (max-width: 360px) { .rs-fila-nombre-img { grid-template-columns: 1fr; } }
