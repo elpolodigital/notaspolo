@@ -113,3 +113,53 @@
   --nb-acento-oscuro: #3a7ebd;
   --nb-borde: #bcd9f3;
 }
+
+/* ===== Vista de una red: imagen arriba, «Notas del proyecto» + notarios, Videos/Shorts/Publicaciones, información ===== */
+.rs-detalle { --rs-notario: 48px; width: 100%; max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.rs-detalle-cab { margin-bottom: 6px; } /* un poco de aire bajo «Redes» y «Editar» */
+
+.rs-hero { display: flex; justify-content: center; padding-top: 6px; }
+.rs-hero-img {
+  width: min(240px, 62vw); aspect-ratio: 1 / 1; border-radius: 24px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; font-size: 5rem;
+  background: #eaf3fc; border: 3px solid #fff; box-shadow: 0 8px 24px rgba(40, 10, 80, 0.35);
+}
+.rs-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* «Notas del proyecto» a la izquierda; a su derecha, los notarios en dos filas (cada cuadrito mide la mitad de alto que el botón) */
+.rs-notas-fila { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr); gap: 10px; align-items: center; }
+.rs-btn-notas {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  height: calc(var(--rs-notario) * 2 + 6px); padding: 6px 8px; font: inherit; font-weight: 800; font-size: 0.95rem; line-height: 1.15; text-align: center; cursor: pointer;
+  color: var(--nb-texto, #1d3a5c); background: linear-gradient(135deg, #fff, #eaf3fc); border: 1px solid var(--nb-borde, #bcd9f3); border-radius: 16px;
+}
+.rs-btn-notas:hover { background: #eaf3fc; }
+.rs-btn-notas.on { color: #fff; background: var(--nb-acento, #4f94d4); border-color: var(--nb-acento-oscuro, #3a7ebd); }
+.rs-btn-notas-ico { font-size: 1.8rem; line-height: 1; }
+
+.rs-notarios {
+  display: grid; grid-auto-flow: column; grid-auto-columns: var(--rs-notario); grid-template-rows: repeat(2, var(--rs-notario));
+  gap: 6px; justify-content: start; align-content: center; overflow-x: auto; padding: 2px;
+}
+.rs-notario {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; padding: 2px;
+  font: inherit; color: var(--nb-texto, #1d3a5c); cursor: pointer; background: #fff; border: 1px solid var(--nb-borde, #bcd9f3); border-radius: 10px;
+}
+.rs-notario:hover { background: #eaf3fc; }
+.rs-notario.on { color: #fff; background: var(--nb-acento, #4f94d4); border-color: var(--nb-acento-oscuro, #3a7ebd); }
+.rs-notario-ico { font-size: 1.25rem; line-height: 1; }
+.rs-notario-nom { max-width: 100%; font-size: 0.58rem; font-weight: 700; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-notario-mas { border-style: dashed; }
+.rs-notario-mas .rs-notario-ico { font-size: 1.6rem; font-weight: 800; color: var(--nb-acento-oscuro, #3a7ebd); }
+@media (max-width: 520px) { .rs-notas-fila { grid-template-columns: minmax(0, 1fr); } .rs-btn-notas { flex-direction: row; height: 56px; } }
+
+.rs-info h3 { margin: 0 0 2px; font-size: 1.25rem; overflow-wrap: anywhere; }
+.rs-info p { margin: 6px 0 0; font-size: 0.92rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* PC (pantalla ancha con ratón): la lista de redes se ve en 8 columnas */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .rs-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+  .rs-tarjeta-img { font-size: 2.4rem; }
+  .rs-tarjeta-txt { padding: 6px 8px 8px; }
+  .rs-tarjeta-txt small { font-size: 0.68rem; }
+}

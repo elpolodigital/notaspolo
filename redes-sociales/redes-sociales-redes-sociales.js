@@ -26,7 +26,7 @@
 
   var E = {
     redes: [], items: [], cargado: false, cargando: false, error: "",
-    filtro: "", buscar: "", sel: null, zona: "videos", buscarItem: "",
+    filtro: "", buscar: "", sel: null, zona: "videos", buscarItem: "", notario: "",
   };
 
   // ---------- utilidades ----------
@@ -102,6 +102,21 @@
       .sort(function (a, b) { return Number(b.id) - Number(a.id); }); // lo más nuevo primero
   }
   function esVideoOLink(i) { return i.tipo === "video" || i.tipo === "link"; }
+  // Zonas de una red y los tipos de elemento que lleva cada una (hoja «Redes Contenido», columna «Tipo»)
+  var TIPOS_ZONA = { videos: ["video", "link"], shorts: ["short"], publicaciones: ["publicacion"], notas: ["nota"] };
+  function zonaDeTipo(t) {
+    if (t === "nota") return "notas";
+    if (t === "short") return "shorts";
+    if (t === "publicacion") return "publicaciones";
+    return "videos";
+  }
+  function itemsZona(redId, zona) {
+    return itemsDe(redId).filter(function (i) { return TIPOS_ZONA[zona].indexOf(i.tipo) >= 0; });
+  }
+  function notariosDe(redId) { // en el orden en que se crearon
+    return E.items.filter(function (i) { return i.redId === redId && i.tipo === "notario"; })
+      .sort(function (a, b) { return Number(a.id) - Number(b.id); });
+  }
   function imagenSegura(u) { return /^https?:\/\/\S+$/i.test(String(u || "")); }
   function imagenEn(caja, url, alt) {
     if (imagenSegura(url)) {
@@ -185,8 +200,8 @@
       });
       vis.forEach(function (r) {
         var its = itemsDe(r.id);
-        var nv = its.filter(esVideoOLink).length;
-        var nn = its.length - nv;
+        var nn = its.filter(function (i) { return i.tipo === "nota"; }).length;
+        var nv = its.filter(function (i) { return i.tipo !== "nota" && i.tipo !== "notario"; }).length;
         var t = el("button", "rs-tarjeta"); t.type = "button";
         var im = el("div", "rs-tarjeta-img");
         if (!imagenEn(im, r.imagen, r.nombre)) im.textContent = emojiDe(r.plataforma);
@@ -195,9 +210,9 @@
         tx.appendChild(el("b", "", r.nombre));
         var pls = plataformasDe(r);
         tx.appendChild(el("small", "", pls.map(emojiDe).join(" ") + " " + (pls.length > 1 ? pls.length + " plataformas" : r.plataforma)));
-        tx.appendChild(el("small", "", nv + " video(s)/link(s) · " + nn + " nota(s)"));
+        tx.appendChild(el("small", "", nv + " contenido(s) · " + nn + " nota(s)"));
         t.appendChild(tx);
-        t.onclick = function () { E.sel = r.id; E.zona = "videos"; E.buscarItem = ""; dibujar(); };
+        t.onclick = function () { E.sel = r.id; E.zona = "videos"; E.buscarItem = ""; E.notario = ""; dibujar(); };
         grid.appendChild(t);
       });
       if (!vis.length) {
@@ -211,18 +226,65 @@
   }
 
   function dibujarDetalle(red) {
-    var cab = el("div", "rs-detalle-cab");
-    cab.appendChild(boton("\u2039 Redes", "notas-btn notas-btn-sec", function () { E.sel = null; E.buscarItem = ""; dibujar(); }));
-    cab.appendChild(boton("\u270E Editar", "notas-btn notas-btn-sec", function () { formRed(red); }));
-    raiz.appendChild(cab);
+    var cont = el("div", "rs-detalle");
+    raiz.appendChild(cont);
 
-    var ficha = el("div", "rs-panel rs-ficha");
-    var im = el("div", "rs-ficha-img");
+    var cab = el("div", "rs-detalle-cab");
+    cab.appendChild(boton("\u2039 Redes", "notas-btn notas-btn-sec", function () { E.sel = null; E.buscarItem = ""; E.notario = ""; dibujar(); }));
+    cab.appendChild(boton("\u270E Editar", "notas-btn notas-btn-sec", function () { formRed(red); }));
+    cont.appendChild(cab);
+
+    // 1) Imagen de perfil, arriba y grande
+    var hero = el("div", "rs-hero");
+    var im = el("div", "rs-hero-img");
     if (!imagenEn(im, red.imagen, red.nombre)) im.textContent = emojiDe(red.plataforma);
-    ficha.appendChild(im);
-    var tx = el("div", "rs-ficha-txt");
-    tx.appendChild(el("h3", "", red.nombre));
-    tx.appendChild(el("small", "", emojiDe(red.plataforma) + " " + red.plataforma + (red.fecha ? " · " + fechaLinda(red.fecha) : "")));
+    hero.appendChild(im);
+    cont.appendChild(hero);
+
+    // 2) «Notas del proyecto» y, a su lado, los notarios (cuadritos de la mitad de su altura)
+    var nots = notariosDe(red.id);
+    if (E.notario && !nots.some(function (n) { return n.id === E.notario; })) E.notario = "";
+    var fila = el("div", "rs-notas-fila");
+    var bn = el("button", "rs-btn-notas" + (E.zona === "notas" && !E.notario ? " on" : "")); bn.type = "button";
+    bn.appendChild(el("span", "rs-btn-notas-ico", "\uD83D\uDCDD"));
+    bn.appendChild(el("span", "", "Notas del proyecto (" + itemsZona(red.id, "notas").length + ")"));
+    bn.onclick = function () { E.zona = "notas"; E.notario = ""; E.buscarItem = ""; dibujar(); };
+    fila.appendChild(bn);
+    var cn = el("div", "rs-notarios");
+    cn.setAttribute("role", "group"); cn.setAttribute("aria-label", "Notarios");
+    nots.forEach(function (n) {
+      var b = el("button", "rs-notario" + (E.zona === "notas" && E.notario === n.id ? " on" : "")); b.type = "button";
+      b.title = n.titulo || "Notario";
+      b.appendChild(el("span", "rs-notario-ico", n.texto || "\uD83D\uDCD2"));
+      b.appendChild(el("span", "rs-notario-nom", n.titulo || "Notario"));
+      b.onclick = function () {
+        if (E.zona === "notas" && E.notario === n.id) E.notario = ""; // tocarlo otra vez quita el filtro
+        else { E.zona = "notas"; E.notario = n.id; }
+        E.buscarItem = ""; dibujar();
+      };
+      cn.appendChild(b);
+    });
+    var mas = el("button", "rs-notario rs-notario-mas"); mas.type = "button";
+    mas.title = "Agregar notario"; mas.setAttribute("aria-label", "Agregar notario");
+    mas.appendChild(el("span", "rs-notario-ico", "+"));
+    mas.onclick = function () { formNotario(red, null); };
+    cn.appendChild(mas);
+    fila.appendChild(cn);
+    cont.appendChild(fila);
+
+    // 3) Videos · Shorts · Publicaciones
+    var tabs = el("div", "rs-tabs");
+    [["videos", "\uD83C\uDFAC Videos"], ["shorts", "\uD83D\uDCF1 Shorts"], ["publicaciones", "\uD83D\uDDC2\uFE0F Publicaciones"]].forEach(function (z) {
+      var b = el("button", "rs-tab" + (E.zona === z[0] ? " on" : ""), z[1] + " (" + itemsZona(red.id, z[0]).length + ")"); b.type = "button";
+      b.onclick = function () { E.zona = z[0]; E.notario = ""; E.buscarItem = ""; dibujar(); };
+      tabs.appendChild(b);
+    });
+    cont.appendChild(tabs);
+
+    // 4) Información: nombre, descripción y enlaces
+    var info = el("div", "rs-panel rs-info");
+    info.appendChild(el("h3", "", red.nombre));
+    info.appendChild(el("small", "", emojiDe(red.plataforma) + " " + red.plataforma + (red.fecha ? " \u00B7 " + fechaLinda(red.fecha) : "")));
     var links = leerLinks(red);
     var claves = Object.keys(links);
     if (claves.length) {
@@ -232,68 +294,67 @@
         a.href = links[k]; a.target = "_blank"; a.rel = "noopener noreferrer";
         fl.appendChild(a);
       });
-      tx.appendChild(fl);
+      info.appendChild(fl);
     }
-    if (red.descripcion) tx.appendChild(el("p", "", red.descripcion));
-    ficha.appendChild(tx);
-    raiz.appendChild(ficha);
+    if (red.descripcion) info.appendChild(el("p", "", red.descripcion));
+    cont.appendChild(info);
 
-    var its = itemsDe(red.id);
-    var nv = its.filter(esVideoOLink).length;
-    var tabs = el("div", "rs-tabs");
-    [["videos", "\uD83C\uDFAC Videos y links (" + nv + ")"], ["notas", "\uD83D\uDCDD Notas (" + (its.length - nv) + ")"]].forEach(function (z) {
-      var b = el("button", "rs-tab" + (E.zona === z[0] ? " on" : ""), z[1]); b.type = "button";
-      b.onclick = function () { E.zona = z[0]; E.buscarItem = ""; dibujar(); };
-      tabs.appendChild(b);
-    });
-    raiz.appendChild(tabs);
-
-    var esV = E.zona === "videos";
+    // 5) Contenido de la zona elegida
+    var zona = E.zona;
+    var esN = zona === "notas";
+    var notSel = esN && E.notario ? nots.filter(function (n) { return n.id === E.notario; })[0] : null;
     var barra = el("div", "rs-barra");
-    barra.appendChild(boton(esV ? "+ Agregar video o link" : "+ Agregar nota", "notas-btn", function () { formItem(red, null); }));
+    barra.appendChild(boton({ videos: "+ Agregar video o link", shorts: "+ Agregar short", publicaciones: "+ Agregar publicaci\u00F3n", notas: "+ Agregar nota" }[zona], "notas-btn", function () { formItem(red, null); }));
+    if (notSel) barra.appendChild(boton("\u270E Notario: " + (notSel.titulo || ""), "notas-btn notas-btn-sec", function () { formNotario(red, notSel); }));
     var buscar = el("input", "rs-input rs-buscar");
-    buscar.type = "search"; buscar.placeholder = "Buscar…"; buscar.value = E.buscarItem;
+    buscar.type = "search"; buscar.placeholder = "Buscar\u2026"; buscar.value = E.buscarItem;
     buscar.setAttribute("aria-label", "Buscar");
     barra.appendChild(buscar);
-    raiz.appendChild(barra);
+    cont.appendChild(barra);
+    if (notSel) cont.appendChild(el("p", "rs-estado", "Notas del notario \u00AB" + (notSel.titulo || "") + "\u00BB"));
 
     var lista = el("div", "rs-items");
-    raiz.appendChild(lista);
+    cont.appendChild(lista);
+    var vacio = { videos: "Sin videos ni links todav\u00EDa.", shorts: "Sin shorts todav\u00EDa.", publicaciones: "Sin publicaciones todav\u00EDa.", notas: notSel ? "Este notario a\u00FAn no tiene notas." : "Sin notas todav\u00EDa." }[zona];
     function pintar() {
       lista.textContent = "";
       var q = E.buscarItem.trim().toLowerCase();
-      var vis = its.filter(function (i) {
-        if (esV !== esVideoOLink(i)) return false;
-        return !q || (i.titulo + " " + i.url + " " + i.texto).toLowerCase().indexOf(q) >= 0;
+      var vis = itemsZona(red.id, zona).filter(function (i) {
+        if (notSel && i.url !== notSel.id) return false;
+        return !q || (i.titulo + " " + (esN ? "" : i.url) + " " + i.texto).toLowerCase().indexOf(q) >= 0;
       });
-      vis.forEach(function (i) { lista.appendChild(tarjetaItem(red, i, esV)); });
-      if (!vis.length) lista.appendChild(el("p", "rs-vacio", esV ? "Sin videos ni links todavía." : "Sin notas todavía."));
+      vis.forEach(function (i) { lista.appendChild(tarjetaItem(red, i, zona, nots)); });
+      if (!vis.length) lista.appendChild(el("p", "rs-vacio", vacio));
     }
     buscar.oninput = function () { E.buscarItem = buscar.value; pintar(); };
     pintar();
   }
 
-  function tarjetaItem(red, i, esV) {
+  function tarjetaItem(red, i, zona, nots) {
+    var esN = zona === "notas";
     var c = el("div", "rs-item");
-    var url = normalizarUrl(i.url);
-    if (esV) {
+    var url = esN ? "" : normalizarUrl(i.url);
+    if (!esN) {
       var mini = url ? el("a", "rs-item-mini") : el("div", "rs-item-mini");
       if (url) { mini.href = url; mini.target = "_blank"; mini.rel = "noopener noreferrer"; }
       var id = ytId(url);
-      if (!(id && imagenEn(mini, "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg", i.titulo))) mini.textContent = "\uD83D\uDD17";
+      if (!(id && imagenEn(mini, "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg", i.titulo))) mini.textContent = zona === "shorts" ? "\uD83D\uDCF1" : (zona === "publicaciones" ? "\uD83D\uDDC2\uFE0F" : "\uD83D\uDD17");
       c.appendChild(mini);
     }
     var tx = el("button", "rs-item-txt"); tx.type = "button";
-    tx.appendChild(el("b", "", i.titulo || (esV ? (url ? dominio(url) : "Sin título") : "Nota sin título")));
+    tx.appendChild(el("b", "", i.titulo || (esN ? "Nota sin t\u00EDtulo" : (url ? dominio(url) : "Sin t\u00EDtulo"))));
     var sub = [];
-    if (esV && url) sub.push(dominio(url));
+    if (esN) {
+      var dueno = nots.filter(function (n) { return n.id === i.url; })[0];
+      if (dueno) sub.push((dueno.texto || "\uD83D\uDCD2") + " " + (dueno.titulo || "Notario"));
+    } else if (url) sub.push(dominio(url));
     if (i.fecha) sub.push(fechaLinda(i.fecha));
-    if (sub.length) tx.appendChild(el("small", "", sub.join(" · ")));
-    if (i.texto) tx.appendChild(el("span", "", i.texto.length > 200 ? i.texto.slice(0, 200) + "…" : i.texto));
+    if (sub.length) tx.appendChild(el("small", "", sub.join(" \u00B7 ")));
+    if (i.texto) tx.appendChild(el("span", "", i.texto.length > 200 ? i.texto.slice(0, 200) + "\u2026" : i.texto));
     tx.onclick = function () { formItem(red, i); };
     c.appendChild(tx);
     var bs = el("div", "rs-item-botones");
-    if (esV && url) {
+    if (url) {
       var ab = el("a", "rs-mini-btn", "Abrir");
       ab.href = url; ab.target = "_blank"; ab.rel = "noopener noreferrer";
       bs.appendChild(ab);
@@ -525,22 +586,38 @@
     };
   }
 
+  var NOM_ZONA = { videos: "video o link", shorts: "short", publicaciones: "publicaci\u00F3n", notas: "nota" };
+
   function formItem(red, item) {
-    var esV = item ? esVideoOLink(item) : E.zona === "videos";
-    var m = modal(item ? (esV ? "Editar video o link" : "Editar nota") : (esV ? "Agregar video o link" : "Agregar nota"));
-    var titulo = entrada(item && item.titulo, 200, esV ? "Título del video o link" : "Título de la nota");
+    var zona = item ? zonaDeTipo(item.tipo) : E.zona;
+    var esN = zona === "notas";
+    var m = modal((item ? "Editar " : "Agregar ") + NOM_ZONA[zona]);
+    var titulo = entrada(item && item.titulo, 200, esN ? "T\u00EDtulo de la nota" : "T\u00EDtulo");
     var url = null;
-    if (esV) { url = entrada(item && item.url, 2000, "https://youtube.com/watch?v=…"); url.type = "url"; }
+    if (!esN) {
+      url = entrada(item && item.url, 2000, zona === "shorts" ? "https://youtube.com/shorts/\u2026" : "https://\u2026");
+      url.type = "url";
+    }
     var texto = el("textarea", "rs-area");
     texto.value = (item && item.texto) || ""; texto.maxLength = 40000;
-    texto.placeholder = esV ? "Descripción o apuntes (opcional)" : "Escribe la nota aquí…";
-    if (!esV) texto.style.minHeight = "180px";
+    texto.placeholder = esN ? "Escribe la nota aqu\u00ED\u2026" : "Descripci\u00F3n o apuntes (opcional)";
+    if (esN) texto.style.minHeight = "180px";
     var fecha = el("input", "rs-input"); fecha.type = "date";
     fecha.value = (item && /^\d{4}-\d{2}-\d{2}/.test(item.fecha) ? item.fecha.slice(0, 10) : "") || hoy();
 
-    m.caja.appendChild(campo("Título", titulo));
-    if (url) m.caja.appendChild(campo("Link", url));
-    m.caja.appendChild(campo(esV ? "Descripción" : "Nota", texto));
+    m.caja.appendChild(campo("T\u00EDtulo", titulo));
+    var selNot = null;
+    if (esN) {
+      var nots = notariosDe(red.id);
+      selNot = el("select", "rs-select");
+      var o0 = el("option", "", "Sin notario"); o0.value = ""; selNot.appendChild(o0);
+      nots.forEach(function (n) { var o = el("option", "", (n.texto || "\uD83D\uDCD2") + " " + (n.titulo || "Notario")); o.value = n.id; selNot.appendChild(o); });
+      var previo = item ? item.url : E.notario;
+      if (previo && nots.some(function (n) { return n.id === previo; })) selNot.value = previo;
+      m.caja.appendChild(campo("Notario", selNot));
+    }
+    if (url) m.caja.appendChild(campo(zona === "publicaciones" ? "Link (opcional)" : "Link", url));
+    m.caja.appendChild(campo(esN ? "Nota" : "Descripci\u00F3n", texto));
     m.caja.appendChild(campo("Fecha", fecha));
     var estado = el("span", "rs-estado");
     var pie = el("div", "rs-modal-pie");
@@ -556,15 +633,17 @@
 
     function ocupado(si) { guardar.disabled = si; if (borrar) borrar.disabled = si; }
     guardar.onclick = async function () {
-      var u = url ? normalizarUrl(url.value) : "";
-      if (esV && !u) { estado.className = "rs-estado error"; estado.textContent = "Escribe un link válido (http o https)"; return; }
-      if (!esV && !titulo.value.trim() && !texto.value.trim()) { estado.className = "rs-estado error"; estado.textContent = "Escribe un título o el texto de la nota"; return; }
+      var crudo = url ? url.value.trim() : "";
+      var u = url ? normalizarUrl(crudo) : "";
+      if (crudo && !u) { estado.className = "rs-estado error"; estado.textContent = "El link no es v\u00E1lido (debe empezar con http o https)"; return; }
+      if ((zona === "videos" || zona === "shorts") && !u) { estado.className = "rs-estado error"; estado.textContent = "Escribe un link v\u00E1lido (http o https)"; return; }
+      if ((esN || zona === "publicaciones") && !u && !titulo.value.trim() && !texto.value.trim()) { estado.className = "rs-estado error"; estado.textContent = "Escribe un t\u00EDtulo, un link o el texto"; return; }
       ocupado(true);
-      estado.className = "rs-estado"; estado.textContent = "Guardando…";
+      estado.className = "rs-estado"; estado.textContent = "Guardando\u2026";
+      var tipo = esN ? "nota" : (zona === "shorts" ? "short" : (zona === "publicaciones" ? "publicacion" : (ytId(u) ? "video" : "link")));
       var datos = {
-        id: item ? item.id : nuevoId(), redId: red.id,
-        tipo: esV ? (ytId(u) ? "video" : "link") : "nota",
-        titulo: titulo.value.trim(), url: u, texto: texto.value.trim(), fecha: fecha.value || hoy(),
+        id: item ? item.id : nuevoId(), redId: red.id, tipo: tipo,
+        titulo: titulo.value.trim(), url: esN ? selNot.value : u, texto: texto.value.trim(), fecha: fecha.value || hoy(),
       };
       try {
         await api("redes_item_guardar", datos);
@@ -576,11 +655,62 @@
       }
     };
     if (borrar) borrar.onclick = async function () {
-      if (!confirm("¿Eliminar esto?")) return;
+      if (!confirm("\u00BFEliminar esto?")) return;
       ocupado(true);
       try {
         await api("redes_item_borrar", { id: item.id });
         E.items = E.items.filter(function (i) { return i.id !== item.id; });
+        m.cerrar(); dibujar();
+      } catch (e) {
+        estado.className = "rs-estado error"; estado.textContent = "Error: " + (e.message || e);
+        ocupado(false);
+      }
+    };
+  }
+
+  // Notario: una carpeta de notas dentro de «Notas del proyecto». Se guarda como un elemento de tipo «notario»
+  // (Titulo = nombre, Texto = emoji). Cada nota guarda el Id de su notario en la columna «Url».
+  function formNotario(red, notario) {
+    var m = modal(notario ? "Editar notario" : "Agregar notario");
+    var nombre = entrada(notario && notario.titulo, 40, "Nombre del notario");
+    var emoji = entrada(notario && notario.texto, 8, "\uD83D\uDCD2");
+    m.caja.appendChild(campo("Nombre", nombre));
+    m.caja.appendChild(campo("Emoji (opcional)", emoji));
+    var estado = el("span", "rs-estado");
+    var pie = el("div", "rs-modal-pie");
+    var guardar = boton(notario ? "Guardar cambios" : "Guardar", "notas-btn");
+    pie.appendChild(guardar);
+    pie.appendChild(boton("Cancelar", "notas-btn notas-btn-sec", m.cerrar));
+    pie.appendChild(el("span", "rs-espacio"));
+    var borrar = null;
+    if (notario) { borrar = boton("Eliminar notario", "notas-btn notas-btn-sec rs-peligro"); pie.appendChild(borrar); }
+    m.caja.appendChild(estado);
+    m.caja.appendChild(pie);
+    nombre.focus();
+    function ocupado(si) { guardar.disabled = si; if (borrar) borrar.disabled = si; }
+    guardar.onclick = async function () {
+      var n = nombre.value.trim();
+      if (!n) { estado.className = "rs-estado error"; estado.textContent = "Escribe un nombre"; return; }
+      ocupado(true);
+      estado.className = "rs-estado"; estado.textContent = "Guardando\u2026";
+      var datos = { id: notario ? notario.id : nuevoId(), redId: red.id, tipo: "notario", titulo: n, url: "", texto: emoji.value.trim(), fecha: (notario && notario.fecha) || hoy() };
+      try {
+        await api("redes_item_guardar", datos);
+        if (notario) Object.assign(notario, datos); else E.items.push(datos);
+        E.zona = "notas"; E.notario = datos.id;
+        m.cerrar(); dibujar();
+      } catch (e) {
+        estado.className = "rs-estado error"; estado.textContent = "Error: " + (e.message || e);
+        ocupado(false);
+      }
+    };
+    if (borrar) borrar.onclick = async function () {
+      if (!confirm("\u00BFEliminar el notario \u00AB" + notario.titulo + "\u00BB? Sus notas NO se borran: quedan sin notario.")) return;
+      ocupado(true);
+      try {
+        await api("redes_item_borrar", { id: notario.id });
+        E.items = E.items.filter(function (i) { return i.id !== notario.id; });
+        E.notario = "";
         m.cerrar(); dibujar();
       } catch (e) {
         estado.className = "rs-estado error"; estado.textContent = "Error: " + (e.message || e);
