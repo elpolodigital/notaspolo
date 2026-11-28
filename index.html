@@ -18,8 +18,12 @@
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <title>Notas Polo</title>
   <link rel="stylesheet" href="styles.css?v=119" />
+  <link rel="stylesheet" href="tema-negro/tema-negro.css?v=1" />
+  <link rel="stylesheet" href="portada/portada.css?v=1" />
+  <link rel="stylesheet" href="dia-de-hoy/dia-de-hoy.css?v=1" />
+  <link rel="stylesheet" href="redes-sociales/redes-sociales.css?v=1" />
 </head>
-<body>
+<body class="en-portada">
   <!-- Botón de tres rayas (esquina superior izquierda) -->
   <button id="btn-menu-lateral" class="btn-hamburguesa" type="button"
           aria-label="Abrir menú lateral" aria-controls="barra-lateral" aria-expanded="false">
@@ -269,6 +273,29 @@
 
   <header class="encabezado">
     <h1>Notas Polo</h1>
+    <!-- PORTADA (pantalla de inicio): arriba Personal (izquierda) y Trabajo (derecha); abajo Empresas, Redes sociales y Portal.
+         «Personal» muestra el menú de siempre. Lo maneja portada/portada.js -->
+    <section id="portada" class="portada" aria-label="Inicio">
+      <div class="portada-fila portada-fila-2">
+        <button class="portada-btn portada-grande" type="button" data-ir="personal">
+          <span class="portada-icono" aria-hidden="true">&#127968;</span><span>Personal</span>
+        </button>
+        <button class="portada-btn portada-grande" type="button" data-ir="trabajo">
+          <span class="portada-icono" aria-hidden="true">&#128188;</span><span>Trabajo</span>
+        </button>
+      </div>
+      <div class="portada-fila portada-fila-3">
+        <button class="portada-btn portada-chico" type="button" data-ir="seccion-mis-empresas">
+          <span class="portada-icono" aria-hidden="true">&#127970;</span><span>Empresas</span>
+        </button>
+        <button class="portada-btn portada-chico" type="button" data-ir="seccion-redes">
+          <span class="portada-icono" aria-hidden="true">&#128241;</span><span>Redes sociales</span>
+        </button>
+        <button class="portada-btn portada-chico" type="button" data-ir="seccion-portal">
+          <span class="portada-icono" aria-hidden="true">&#127760;</span><span>Portal</span>
+        </button>
+      </div>
+    </section>
     <!-- Tareas por Terminar a la vista: las notas de esa zona, en fila de izquierda a derecha (se llena en app.js; solo en el menú principal) -->
     <section id="inicio-tareas" class="inicio-tareas" aria-label="Tareas por terminar" hidden>
       <p class="inicio-tareas-titulo">&#9203; Tareas por Terminar</p>
@@ -289,7 +316,7 @@
       </div>
       <!-- Los 3 botones grandes van SIEMPRE en fila (izquierda a derecha) -->
       <div class="menu-tres">
-      <button id="btn-menu-hoy" class="btn-menu btn-menu-hoy" type="button" data-seccion="seccion-hoy">
+      <button id="btn-menu-hoy" class="btn-menu btn-menu-hoy" type="button" data-seccion="seccion-dia">
         <span class="btn-menu-icono" aria-hidden="true">&#9728;&#65039;</span><span class="btn-menu-texto">Día de Hoy</span>
       </button>
       <!-- Botón grande «Empresas/Proyectos»: igual que «Día de Hoy», justo debajo. Abre la sección Empresas/Proyectos. -->
@@ -1321,6 +1348,88 @@
   </div>
     </section>
 
+    <!-- EMPRESAS (zona nueva e independiente: carpeta empresas/). Por ahora solo un aviso. -->
+    <section id="seccion-mis-empresas" class="seccion seccion-pagina" hidden>
+      <div class="panel-notas panel-pagina">
+        <div class="notas-caja ejercicio-caja redes-caja" role="region" aria-labelledby="seccion-mis-empresas-titulo">
+          <div class="notas-decor" aria-hidden="true">
+            <span class="decor decor-1">&#127970;</span>
+            <span class="decor decor-2">&#10024;</span>
+            <span class="decor decor-4">&#128188;</span>
+          </div>
+          <header class="notas-cabecera">
+            <h2 id="seccion-mis-empresas-titulo">&#127970; Empresas</h2>
+            <div class="notas-cab-botones">
+              <button class="notas-btn notas-btn-sec" type="button" data-portada-inicio>&#8249; Inicio</button>
+            </div>
+          </header>
+          <div class="notas-cuerpo"><div id="me-raiz" class="rs-raiz"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REDES SOCIALES (zona nueva e independiente: carpeta redes-sociales/; datos en las hojas «Redes Sociales» y «Redes Contenido») -->
+    <section id="seccion-redes" class="seccion seccion-pagina" hidden>
+      <div class="panel-notas panel-pagina">
+        <div class="notas-caja ejercicio-caja redes-caja" role="region" aria-labelledby="seccion-redes-titulo">
+          <div class="notas-decor" aria-hidden="true">
+            <span class="decor decor-1">&#128241;</span>
+            <span class="decor decor-2">&#10024;</span>
+            <span class="decor decor-4">&#127916;</span>
+          </div>
+          <header class="notas-cabecera">
+            <h2 id="seccion-redes-titulo">&#128241; Redes sociales</h2>
+            <div class="notas-cab-botones">
+              <button id="rs-actualizar" class="notas-btn-icono" type="button" title="Volver a leer las redes sociales de Google Sheets" aria-label="Actualizar redes sociales">&#8635;</button>
+              <button class="notas-btn notas-btn-sec" type="button" data-portada-inicio>&#8249; Inicio</button>
+            </div>
+          </header>
+          <div class="notas-cuerpo"><div id="rs-raiz" class="rs-raiz"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTAL (zona nueva e independiente: carpeta portal/). Por ahora solo un aviso. -->
+    <section id="seccion-portal" class="seccion seccion-pagina" hidden>
+      <div class="panel-notas panel-pagina">
+        <div class="notas-caja ejercicio-caja redes-caja" role="region" aria-labelledby="seccion-portal-titulo">
+          <div class="notas-decor" aria-hidden="true">
+            <span class="decor decor-1">&#127760;</span>
+            <span class="decor decor-2">&#10024;</span>
+            <span class="decor decor-4">&#10024;</span>
+          </div>
+          <header class="notas-cabecera">
+            <h2 id="seccion-portal-titulo">&#127760; Portal</h2>
+            <div class="notas-cab-botones">
+              <button class="notas-btn notas-btn-sec" type="button" data-portada-inicio>&#8249; Inicio</button>
+            </div>
+          </header>
+          <div class="notas-cuerpo"><div id="mp-raiz" class="rs-raiz"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DÍA DE HOY (zona nueva e independiente: carpeta dia-de-hoy/). Reúne Diario, Ejercicio y las Notas del día.
+         La sección vieja «seccion-hoy» (todo lo anotado hoy) se queda en el archivo sin usarse, porque app.js todavía la busca. -->
+    <section id="seccion-dia" class="seccion seccion-pagina" hidden>
+      <div class="panel-notas panel-pagina">
+        <div class="notas-caja ejercicio-caja dia-caja" role="region" aria-labelledby="dh-titulo">
+          <div class="notas-decor" aria-hidden="true">
+            <span class="decor decor-1">&#9728;&#65039;</span>
+            <span class="decor decor-2">&#10024;</span>
+            <span class="decor decor-4">&#128221;</span>
+          </div>
+          <header class="notas-cabecera">
+            <h2 id="dh-titulo">&#9728;&#65039; Día de Hoy</h2>
+            <div class="notas-cab-botones">
+              <button id="dh-actualizar" class="notas-btn-icono" type="button" title="Volver a leer las notas del día de Google Sheets" aria-label="Actualizar notas del día">&#8635;</button>
+            </div>
+          </header>
+          <div class="notas-cuerpo"><div id="dh-raiz" class="dh-raiz"></div></div>
+        </div>
+      </div>
+    </section>
+
     <!-- GUIONES (página: canales de YouTube, cada uno con zona de Notas y de Guiones; lo dibuja guiones.js y guarda en este dispositivo) -->
     <section id="seccion-guiones" class="seccion seccion-pagina" hidden>
       <div class="panel-notas panel-pagina">
@@ -2028,6 +2137,11 @@
   <script src="voz.js?v=67"></script>
   <script src="audio-vigia.js?v=1"></script>
   <script src="guiones.js?v=1"></script>
+  <script src="portada/portada.js?v=1"></script>
+  <script src="dia-de-hoy/dia-de-hoy.js?v=1"></script>
+  <script src="redes-sociales/redes-sociales.js?v=1"></script>
+  <script src="empresas/empresas.js?v=1"></script>
+  <script src="portal/portal.js?v=1"></script>
   <script type="module" src="firebase.js?v=64"></script>
 </body>
 </html>
