@@ -9,7 +9,7 @@
 //   Enemigo = ente + { nivel (1..5), persigue }.  Bomba = { x, y, t, r, dueno } (dueno = el enemigo que la puso; sin dueno = del jugador).
 //   puerta = { x, y, visible }: escondida bajo un bloque; para ganar hay que entrar en ella (y, si requiere, sin enemigos vivos).
 // Un cuadro: paso(E, entrada) con entrada = { dx, dy, bomba } → devuelve la lista de eventos [{ tipo, ... }] para sonido y puntos.
-//   tipos: "poner", "explota", "bloque", "enemigo", "item", "puerta", "muerte", "gano", "perdio"
+//   tipos: "poner", "explota", "bloque", "enemigo", "item", "puerta", "escudo" (se rompió el 🛡️), "muerte", "gano", "perdio"
 
 export const MIN_LADO = 10;
 export const MAX_LADO = 40;
@@ -22,7 +22,17 @@ export const INVULNERABLE = 120;   // cuadros sin poder morir al reaparecer
 export const MAX_BOMBAS = 5;       // 💣 mejoras: de 1 a 5 bombas a la vez
 export const MAX_ALCANCE = 8;      // 🔥 mejoras: la llama llega de 1 a 8 casillas (más sería injusto: no se vería el peligro). La llama ATRAVIESA las cajas: rompe todas las que caigan dentro de su alcance
 export const PUNTOS = { bloque: 10, item: 50, ronda: 300 };   // cada enemigo da 100 × su nivel
-export const TIPOS_ITEM = ["bomba", "fuego", "vel"];          // +1 bomba · +1 alcance · más velocidad
+export const MAX_VIDAS = 9;           // ❤️ vida extra: hasta 9 vidas
+export const ESCUDO_GRACIA = 60;     // cuadros sin poder morir cuando el 🛡️ se rompe (la llama dura 30: así no te alcanza la misma explosión)
+// Mejoras escondidas dentro de bloques. «Peso» = qué tan seguido sale cada una: ❤️ es muy rara y 🛡️ es poco común.
+//   💣 +1 bomba · 🔥 +1 alcance · ⚡ más velocidad · 🛡️ aguanta UN golpe (llama o monstruo) y luego da 1 s de invulnerabilidad · ❤️ +1 vida
+export const PESOS_ITEM = { bomba: 10, fuego: 10, vel: 10, escudo: 4, vida: 2 };
+export const TIPOS_ITEM = Object.keys(PESOS_ITEM);
+export function elegirItem(azar) {
+  let r = azar() * TIPOS_ITEM.reduce((a, t) => a + PESOS_ITEM[t], 0);
+  for (const t of TIPOS_ITEM) { r -= PESOS_ITEM[t]; if (r < 0) return t; }
+  return TIPOS_ITEM[0];
+}
 
 // Bots (enemigos) con 5 niveles de dificultad. paso = cuadros por casilla; persigue = probabilidad de ir hacia ti.
 //  1 Globo: camina al azar · 2 Gusano: al azar, a veces te sigue · 3 Fantasma: te sigue seguido
@@ -99,12 +109,12 @@ export function construir(params, azar = Math.random, previo = null) {
 
   // mejoras escondidas dentro de bloques
   const ocultos = {};
-  for (const [c, f] of bloques) if (!(c === pc && f === pf) && azar() < params.items) ocultos[clave(c, f)] = TIPOS_ITEM[Math.floor(azar() * TIPOS_ITEM.length)];
+  for (const [c, f] of bloques) if (!(c === pc && f === pf) && azar() < params.items) ocultos[clave(c, f)] = elegirItem(azar);
 
   const j = nuevoEnte(1, 1, previo ? previo.jugador.paso : PASO_JUGADOR);
   return {
     cols, filas, grid, jugador: j, enemigos, bombas: [], fuegos: [], items: [], puerta, ocultos, azar, params,
-    maxBombas: previo ? previo.maxBombas : 1, alcance: previo ? previo.alcance : 1,
+    maxBombas: previo ? previo.maxBombas : 1, alcance: previo ? previo.alcance : 1, escudo: previo ? !!previo.escudo : false,
     vidas: previo ? previo.vidas : params.vidas, puntos: previo ? previo.puntos : 0,
     inv: INVULNERABLE, tic: 0, estado: "jugando", peligro: null,
   };
@@ -250,6 +260,8 @@ export function paso(E, entrada = {}) {
       const q = E.items.splice(i, 1)[0];
       if (q.tipo === "bomba") E.maxBombas = Math.min(MAX_BOMBAS, E.maxBombas + 1);
       else if (q.tipo === "fuego") E.alcance = Math.min(MAX_ALCANCE, E.alcance + 1);
+      else if (q.tipo === "escudo") E.escudo = true;                       // no se acumulan: con uno puesto, otro solo da los puntos
+      else if (q.tipo === "vida") E.vidas = Math.min(MAX_VIDAS, E.vidas + 1);
       else j.paso = Math.max(PASO_MIN, j.paso - 1);
       E.puntos += PUNTOS.item;
       ev.push({ tipo: "item", item: q.tipo });
@@ -284,10 +296,15 @@ export function paso(E, entrada = {}) {
 
   // daños: jugador
   if (E.inv === 0 && (hayFuego(E, j.x, j.y) || E.enemigos.some((e) => e.x === j.x && e.y === j.y))) {
-    E.vidas--;
-    ev.push({ tipo: "muerte" });
-    if (E.vidas <= 0) { E.estado = "perdio"; ev.push({ tipo: "perdio" }); return ev; }
-    Object.assign(j, nuevoEnte(1, 1, j.paso)); E.inv = INVULNERABLE;
+    if (E.escudo) {                                  // el 🛡️ absorbe el golpe (llama o monstruo), se rompe y da un momento de gracia
+      E.escudo = false; E.inv = ESCUDO_GRACIA;
+      ev.push({ tipo: "escudo" });
+    } else {
+      E.vidas--;
+      ev.push({ tipo: "muerte" });
+      if (E.vidas <= 0) { E.estado = "perdio"; ev.push({ tipo: "perdio" }); return ev; }
+      Object.assign(j, nuevoEnte(1, 1, j.paso)); E.inv = INVULNERABLE;
+    }
   }
 
   // la puerta: ganas al entrar en ella con la puerta abierta

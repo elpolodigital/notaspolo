@@ -4,7 +4,7 @@
 // y 🌍 Mapa · 🗂️ Niveles · ♾️ Modo libre · ℹ️ Info arriba (compartido/mapa-niveles.js con unPais). Ese mapa ES el menú principal: el ☰ y «salir» siempre llevan a él; ⚙️ Ajustes va en la esquina, en el lugar del ☰.
 // Mapa solo de países (sección 4A-bis): 195 países × 20 niveles = 3 900. Los niveles NO se generan todavía (sección 10): al tocar uno se avisa «🚧 Los niveles todavía no están creados».
 
-import { DURACION_FUEGO, DIFICULTADES_LIBRE, BOTS, MAX_BOMBAS, MAX_ALCANCE, PASO_JUGADOR, NIVELES_VELOCIDAD, nuevaRonda, paso, puertaAbierta } from "./logica-bombas.js";
+import { DURACION_FUEGO, DIFICULTADES_LIBRE, BOTS, MAX_BOMBAS, MAX_ALCANCE, MAX_VIDAS, PASO_JUGADOR, NIVELES_VELOCIDAD, nuevaRonda, paso, puertaAbierta } from "./logica-bombas.js";
 import { encolarPuntos, leerCola, guardarCola } from "../compartido/cola-puntos.js";
 import { crearMenuPausa } from "../compartido/menu-pausa.js";
 import { crearEtapas } from "../compartido/etapas-mapa.js";
@@ -51,6 +51,8 @@ function sonido(tipo) {
     case "bloque": tono(300, 0.06, { tipo: "square", hasta: 150, vol: 0.05 }); break;
     case "enemigo": tono(500, 0.2, { tipo: "triangle", hasta: 200 }); break;
     case "puerta": [392, 523, 659].forEach((f, i) => tono(f, 0.12, { tipo: "triangle", vol: 0.08, retraso: i * 0.07 })); break;
+    case "vida": [523, 659, 784, 1047, 1319].forEach((f, i) => tono(f, 0.12, { tipo: "triangle", vol: 0.09, retraso: i * 0.06 })); break;
+    case "escudo": tono(900, 0.08, { tipo: "square", vol: 0.07 }); tono(500, 0.3, { tipo: "triangle", hasta: 250, vol: 0.12, retraso: 0.05 }); break;   // 🛡️ se rompe
     case "item": [660, 880, 1100].forEach((f, i) => tono(f, 0.1, { tipo: "square", vol: 0.06, retraso: i * 0.06 })); break;
     case "muerte": tono(400, 0.5, { tipo: "sawtooth", hasta: 70, vol: 0.14 }); break;
     case "gano": [523, 659, 784, 1047].forEach((f, i) => tono(f, 0.2, { tipo: "triangle", retraso: i * 0.1 })); break;
@@ -342,6 +344,7 @@ function abrirInfo() {
     "Muévete con las flechas o WASD (en el celular, con la cruz) y pon una bomba con el espacio o el botón 💣.",
     "La bomba explota a los 2 segundos en cruz y rompe los bloques. ¡Aléjate!",
     "Algunos bloques esconden mejoras: 💣 (hasta " + MAX_BOMBAS + " bombas a la vez), 🔥 (la llama llega hasta " + MAX_ALCANCE + " casillas) y ⚡ (más velocidad, " + NIVELES_VELOCIDAD + " niveles).",
+    "❤️ da una vida extra (hasta " + MAX_VIDAS + ") y 🛡️ te protege de UN golpe de llama o de monstruo: se rompe y te da 1 segundo para escapar. Son poco comunes.",
     "La llama atraviesa las cajas: con alcance 2 rompe hasta 2 cajas seguidas, con 3 hasta 3, y así. Solo los muros fijos la detienen. Con mucho alcance, ¡cuidado con quedarte en su línea!",
     "Bajo un bloque se esconde la puerta 🚪: rómpelo, elimina a todos los monstruos y entra para pasar de ronda.",
     "Hay 5 tipos de monstruos: 🎈 globo, 🐛 gusano, 👻 fantasma, 🤖 robot (huye de las bombas) y 😈 demonio (te busca y pone sus propias bombas).",
@@ -470,7 +473,7 @@ for (const b of document.querySelectorAll("#cruz button")) {
 $("bomba").addEventListener("pointerdown", (e) => { e.preventDefault(); ac(); quiereBomba = true; });
 
 // ---------- Dibujo ----------
-const MEJORAS = { bomba: "💣", fuego: "🔥", vel: "⚡" };
+const MEJORAS = { bomba: "💣", fuego: "🔥", vel: "⚡", escudo: "🛡️", vida: "❤️" };
 const cam = { x: 0, y: 0 };   // esquina superior izquierda de lo que se ve, en casillas
 function rect(c, f, color, m = 0) { ctx.fillStyle = color; ctx.fillRect(c * TAM + m, f * TAM + m, TAM - 2 * m, TAM - 2 * m); }
 function emoji(txt, x, y, tam) { ctx.font = tam + "px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x, y + 1); }
@@ -526,12 +529,19 @@ function dibujar() {
   for (const e of E.enemigos) { const p = centro(e); emoji(BOTS[e.nivel].emoji, p.x, p.y, 28); }
   const p = centro(E.jugador);
   if (E.inv % 12 < 8) emoji("🧑‍🚀", p.x, p.y, 28);   // parpadea mientras es invulnerable
+  if (E.escudo) {                                  // 🛡️ puesto: aro azul que late alrededor del jugador
+    const l = 19 + Math.sin(E.tic / 8) * 1.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, l, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(120,200,255,.22)"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(150,220,255,.95)"; ctx.stroke();
+  }
   ctx.restore();
   // mejoras y monstruos que quedan (esquina de arriba a la izquierda del tablero)
-  ctx.fillStyle = "rgba(30,10,60,.75)"; ctx.fillRect(0, 0, 238, 26);
-  ctx.fillStyle = "#fff"; ctx.font = "700 14px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.font = "700 14px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
   const vel = PASO_JUGADOR - E.jugador.paso + 1;   // nivel de velocidad, de 1 a NIVELES_VELOCIDAD
-  ctx.fillText("💣 " + E.maxBombas + "/" + MAX_BOMBAS + "  🔥 " + E.alcance + "/" + MAX_ALCANCE + "  ⚡ " + vel + "/" + NIVELES_VELOCIDAD + "  👾 " + E.enemigos.length, 8, 14);
+  const texto = "💣 " + E.maxBombas + "/" + MAX_BOMBAS + "  🔥 " + E.alcance + "/" + MAX_ALCANCE + "  ⚡ " + vel + "/" + NIVELES_VELOCIDAD + (E.escudo ? "  🛡️" : "") + "  👾 " + E.enemigos.length;
+  ctx.fillStyle = "rgba(30,10,60,.75)"; ctx.fillRect(0, 0, Math.ceil(ctx.measureText(texto).width) + 16, 26);
+  ctx.fillStyle = "#fff"; ctx.fillText(texto, 8, 14);
   if (destello > 0) { ctx.fillStyle = "rgba(255,255,255," + destello / 40 + ")"; ctx.fillRect(0, 0, ANCHO, ALTO); }
 }
 
@@ -545,7 +555,8 @@ function cuadro1() {
   for (const ev of eventos) {
     cambio = true;
     if (ev.tipo === "explota") destello = Math.max(destello, 6);
-    if (["poner", "explota", "bloque", "enemigo", "item", "muerte", "puerta"].includes(ev.tipo)) sonido(ev.tipo);
+    if (ev.tipo === "item" && ev.item === "vida") sonido("vida");
+    else if (["poner", "explota", "bloque", "enemigo", "item", "muerte", "puerta", "escudo"].includes(ev.tipo)) sonido(ev.tipo);
     if (ev.tipo === "gano") { sonido("gano"); rondaLimpia(); }
     if (ev.tipo === "perdio") { sonido("perdio"); marcadores(); perder(); return; }
   }
