@@ -18,6 +18,12 @@
     return "\uD83C\uDF10";
   }
 
+  // Borrar una red social completa queda DESACTIVADO (para que no se pierda por accidente).
+  // Cuando exista un botón de configuración de administrador, aquí se activará.
+  var PERMITIR_ELIMINAR_REDES = false;
+  // Plataformas con cuadrado-botón en la ventana de agregar (3 arriba y 2 abajo)
+  var PLAT_FORM = ["YouTube", "Facebook", "Instagram", "TikTok", "P\u00E1gina web"];
+
   var E = {
     redes: [], items: [], cargado: false, cargando: false, error: "",
     filtro: "", buscar: "", sel: null, zona: "videos", buscarItem: "",
@@ -64,6 +70,28 @@
   function fechaLinda(f) {
     var m = String(f || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? m[3] + "/" + m[2] + "/" + m[1] : String(f || "");
+  }
+  // Una red puede tener un link por plataforma. Se guardan juntos, como texto JSON, en la columna «Link» de la hoja.
+  // Si la fila trae solo una dirección (versión anterior), se toma como el link de su plataforma.
+  function leerLinks(r) {
+    var out = {};
+    var t = String((r && r.link) || "").trim();
+    if (!t) return out;
+    if (t.charAt(0) === "{") {
+      try {
+        var o = JSON.parse(t);
+        Object.keys(o).forEach(function (k) { var u = normalizarUrl(o[k]); if (u) out[k] = u; });
+        return out;
+      } catch (e) { /* no era JSON: se trata como dirección normal */ }
+    }
+    var u2 = normalizarUrl(t);
+    if (u2) out[(r && r.plataforma) || "Otra"] = u2;
+    return out;
+  }
+  function plataformasDe(r) {
+    var ks = Object.keys(leerLinks(r));
+    if (r.plataforma && ks.indexOf(r.plataforma) < 0) ks.unshift(r.plataforma);
+    return ks;
   }
   function redPorId(id) {
     for (var i = 0; i < E.redes.length; i++) if (E.redes[i].id === id) return E.redes[i];
@@ -153,7 +181,7 @@
       grid.textContent = "";
       var q = E.buscar.trim().toLowerCase();
       var vis = E.redes.filter(function (r) {
-        return (!E.filtro || r.plataforma === E.filtro) && (!q || r.nombre.toLowerCase().indexOf(q) >= 0);
+        return (!E.filtro || plataformasDe(r).indexOf(E.filtro) >= 0) && (!q || r.nombre.toLowerCase().indexOf(q) >= 0);
       });
       vis.forEach(function (r) {
         var its = itemsDe(r.id);
@@ -165,7 +193,8 @@
         t.appendChild(im);
         var tx = el("div", "rs-tarjeta-txt");
         tx.appendChild(el("b", "", r.nombre));
-        tx.appendChild(el("small", "", emojiDe(r.plataforma) + " " + r.plataforma));
+        var pls = plataformasDe(r);
+        tx.appendChild(el("small", "", pls.map(emojiDe).join(" ") + " " + (pls.length > 1 ? pls.length + " plataformas" : r.plataforma)));
         tx.appendChild(el("small", "", nv + " video(s)/link(s) · " + nn + " nota(s)"));
         t.appendChild(tx);
         t.onclick = function () { E.sel = r.id; E.zona = "videos"; E.buscarItem = ""; dibujar(); };
@@ -194,12 +223,16 @@
     var tx = el("div", "rs-ficha-txt");
     tx.appendChild(el("h3", "", red.nombre));
     tx.appendChild(el("small", "", emojiDe(red.plataforma) + " " + red.plataforma + (red.fecha ? " · " + fechaLinda(red.fecha) : "")));
-    var url = normalizarUrl(red.link);
-    if (url) {
-      var a = el("a", "rs-link", "Abrir " + dominio(url) + " \u2197");
-      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-      tx.appendChild(document.createElement("br"));
-      tx.appendChild(a);
+    var links = leerLinks(red);
+    var claves = Object.keys(links);
+    if (claves.length) {
+      var fl = el("div", "rs-links-fila");
+      claves.forEach(function (k) {
+        var a = el("a", "rs-link-chip", emojiDe(k) + " " + k + " \u2197");
+        a.href = links[k]; a.target = "_blank"; a.rel = "noopener noreferrer";
+        fl.appendChild(a);
+      });
+      tx.appendChild(fl);
     }
     if (red.descripcion) tx.appendChild(el("p", "", red.descripcion));
     ficha.appendChild(tx);
@@ -278,7 +311,7 @@
     caja.setAttribute("aria-modal", "true");
     caja.appendChild(el("h3", "", titulo));
     fondo.appendChild(caja);
-    seccion.appendChild(fondo);
+    document.body.appendChild(fondo);
     function tecla(ev) { if (ev.key === "Escape") cerrar(); }
     function cerrar() { document.removeEventListener("keydown", tecla); fondo.remove(); }
     document.addEventListener("keydown", tecla);
@@ -299,10 +332,18 @@
     var m = modal(red ? "Editar red social" : "Agregar red social");
     var nombre = entrada(red && red.nombre, 80, "Nombre de la cuenta");
     // Plataforma: cuadrados-botón (3 arriba y 2 abajo). Si la red ya tenía otra plataforma (X, Twitch…), se conserva como un cuadrado más.
-    var plat = { value: red ? red.plataforma : "YouTube" };
-    var OPC = ["YouTube", "Facebook", "Instagram", "TikTok", "P\u00E1gina web"];
+    // Cada cuadrado tiene su propio link: al cambiar de cuadrado se muestra el link de ese (los demás quedan guardados en memoria hasta pulsar Guardar).
+    var linksTmp = leerLinks(red);
+    var plat = { value: red ? (red.plataforma || "YouTube") : "YouTube" };
+    var OPC = PLAT_FORM.slice();
+    plataformasDe(red || {}).forEach(function (k) { if (OPC.indexOf(k) < 0) OPC.push(k); });
     if (OPC.indexOf(plat.value) < 0) OPC.push(plat.value);
     var gridPlat = el("div", "rs-plat-grid");
+    var link = entrada(linksTmp[plat.value] || "", 2000, "https://\u2026");
+    link.type = "url";
+    var lblLink = el("label", "rs-campo");
+    var txtLink = el("span", "", "");
+    lblLink.appendChild(txtLink); lblLink.appendChild(link);
     function pintarPlat() {
       gridPlat.textContent = "";
       OPC.forEach(function (nom) {
@@ -310,13 +351,20 @@
         b.setAttribute("aria-pressed", nom === plat.value ? "true" : "false");
         b.appendChild(el("span", "rs-plat-emoji", emojiDe(nom)));
         b.appendChild(el("span", "rs-plat-nombre", nom));
-        b.onclick = function () { plat.value = nom; pintarPlat(); };
+        if (String(linksTmp[nom] || "").trim()) b.appendChild(el("span", "rs-plat-ok", "\u2713")); // ya tiene link escrito
+        b.onclick = function () {
+          plat.value = nom;
+          link.value = linksTmp[nom] || "";
+          txtLink.textContent = "Link de " + nom;
+          pintarPlat();
+          link.focus();
+        };
         gridPlat.appendChild(b);
       });
     }
+    link.oninput = function () { linksTmp[plat.value] = link.value; pintarPlat(); };
+    txtLink.textContent = "Link de " + plat.value;
     pintarPlat();
-    var link = entrada(red && red.link, 2000, "https://…");
-    link.type = "url";
     var desc = el("textarea", "rs-area");
     desc.value = (red && red.descripcion) || ""; desc.maxLength = 40000;
     desc.placeholder = "De qué trata, público, cada cuánto se sube…";
@@ -387,7 +435,7 @@
       lblImg.classList.remove("arrastrando");
       procesarArchivo(ev.dataTransfer.files && ev.dataTransfer.files[0]);
     });
-    m.caja.appendChild(campo("Link de la cuenta o canal", link));
+    m.caja.appendChild(lblLink);
     m.caja.appendChild(campo("Descripción", desc));
 
     var pie = el("div", "rs-modal-pie");
@@ -396,7 +444,7 @@
     pie.appendChild(boton("Cancelar", "notas-btn notas-btn-sec", m.cerrar));
     pie.appendChild(el("span", "rs-espacio"));
     var borrar = null;
-    if (red) {
+    if (red && PERMITIR_ELIMINAR_REDES) {
       borrar = boton("Eliminar", "notas-btn notas-btn-sec rs-peligro");
       pie.appendChild(borrar);
     }
@@ -408,25 +456,55 @@
     guardar.onclick = async function () {
       var n = nombre.value.trim();
       if (!n) { estado.className = "rs-estado error"; estado.textContent = "Escribe un nombre"; return; }
+      // Links de todas las plataformas (solo los que tienen algo escrito)
+      var limpios = {}, malo = "";
+      Object.keys(linksTmp).forEach(function (k) {
+        var v = String(linksTmp[k] || "").trim();
+        if (!v) return;
+        var u = normalizarUrl(v);
+        if (!u) malo = k; else limpios[k] = u;
+      });
+      if (malo) { estado.className = "rs-estado error"; estado.textContent = "El link de " + malo + " no es válido (debe empezar con http o https)"; return; }
+      var claves = Object.keys(limpios);
+      var textoLinks = claves.length ? JSON.stringify(limpios) : "";
+      if (textoLinks.length > 2000) { estado.className = "rs-estado error"; estado.textContent = "Los links juntos son demasiado largos"; return; }
+      // Plataforma principal (emoji y filtro): la del cuadrado abierto si tiene link; si no, la primera que tenga link
+      var principal = limpios[plat.value] ? plat.value
+        : (PLAT_FORM.filter(function (k) { return limpios[k]; })[0] || claves[0] || plat.value);
       ocupado(true);
+      var etapa = "";
       try {
         if (nueva) { // la imagen se sube a imgbb a través del Apps Script (igual que en Empresas/Proyectos)
+          etapa = "al subir la imagen";
           estado.className = "rs-estado"; estado.textContent = "Subiendo imagen…";
           var j = await api("proyecto_imagen", { imagen: nueva.base64 }, 60000);
           urlImg = j.url; nueva = null;
         }
+        etapa = "al guardar en la hoja";
         estado.className = "rs-estado"; estado.textContent = "Guardando…";
         var datos = {
-          id: red ? red.id : nuevoId(), nombre: n, plataforma: plat.value, fecha: (red && red.fecha) || hoy(),
-          link: normalizarUrl(link.value), imagen: urlImg, descripcion: desc.value.trim(),
+          id: red ? red.id : nuevoId(), nombre: n, plataforma: principal, fecha: (red && red.fecha) || hoy(),
+          link: textoLinks, imagen: urlImg, descripcion: desc.value.trim(),
         };
         await api("redes_guardar", datos);
-        if (red) Object.assign(red, datos);
-        else { E.redes.push(datos); E.sel = datos.id; E.zona = "videos"; }
+        // Comprobación: se vuelve a leer la hoja para confirmar que la red de verdad quedó guardada
+        etapa = "al comprobar que quedó guardada";
+        var v = null;
+        try { v = await api("redes_listar", {}, 20000); } catch (e2) { v = null; }
+        if (v && Array.isArray(v.redes)) {
+          if (!v.redes.some(function (r) { return r.id === datos.id; })) {
+            throw new Error("el Apps Script dijo que guardó, pero la red no aparece en la hoja «Redes Sociales»");
+          }
+          E.redes = v.redes;
+          if (Array.isArray(v.items)) E.items = v.items;
+        } else if (red) Object.assign(red, datos);
+        else E.redes.push(datos);
+        if (!red) { E.sel = null; E.buscar = ""; E.filtro = ""; } // la red nueva queda como un cuadrado en la lista
         m.cerrar(); dibujar();
       } catch (e) {
-        console.error("Redes sociales (guardar):", e);
-        estado.className = "rs-estado error"; estado.textContent = "Error: " + (e.message || e);
+        console.error("Redes sociales (guardar, " + etapa + "):", e);
+        estado.className = "rs-estado error";
+        estado.textContent = "Error " + etapa + ": " + (e.message || e);
         if (estado.scrollIntoView) estado.scrollIntoView({ block: "nearest" });
         ocupado(false);
       }
@@ -522,7 +600,7 @@
       else dibujar();
     }
     if (!ahora && visible) { // al salir se quitan las ventanas abiertas y, sin sesión, los datos de pantalla
-      seccion.querySelectorAll(".rs-fondo").forEach(function (f) { f.remove(); });
+      document.querySelectorAll(".rs-fondo").forEach(function (f) { f.remove(); });
       if (!sesionOk()) { E.cargado = false; E.redes = []; E.items = []; E.sel = null; }
     }
     visible = ahora;

@@ -92,3 +92,14 @@
 /* Zona de la imagen: acepta arrastrar y soltar */
 .rs-img-zona { padding: 8px; border: 2px dashed var(--nb-borde, #bcd9f3); border-radius: 14px; transition: background 0.15s, border-color 0.15s; }
 .rs-img-zona.arrastrando { background: #eaf3fc; border-color: var(--nb-acento, #4f94d4); }
+
+/* Las ventanas ahora cuelgan de <body>: altura que respeta la barra del navegador en el celular */
+.rs-modal { max-height: 92vh; max-height: 92dvh; }
+/* Cuadrado con link ya escrito */
+.rs-plat-btn { position: relative; }
+.rs-plat-ok { position: absolute; top: 4px; right: 7px; font-size: 0.85rem; font-weight: 800; color: #2f9e44; }
+.rs-plat-btn.on .rs-plat-ok { color: #fff; }
+/* Links de cada plataforma en la ficha de la red */
+.rs-links-fila { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.rs-link-chip { padding: 4px 10px; font-size: 0.82rem; font-weight: 700; text-decoration: none; color: var(--nb-acento-oscuro, #3a7ebd); background: #fff; border: 1px solid var(--nb-borde, #bcd9f3); border-radius: 999px; }
+.rs-link-chip:hover { background: #eaf3fc; }
