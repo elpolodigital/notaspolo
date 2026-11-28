@@ -4102,3 +4102,12 @@ body.pantalla-extra .pt-marcos { display: none !important; }
     --pila: calc(var(--lado-rail) * 7.4 + 60px);
   }
 }
+
+/* ---------- Redes sociales: «Inicio» arriba a la izquierda y zona más ancha en PC ---------- */
+/* El botón ☰ está fijo arriba a la izquierda: se deja espacio para que «Inicio» no quede debajo de él */
+#seccion-redes .rs-cabecera { padding-left: 66px; }
+/* Solo en PC (pantalla ancha con ratón): la página se ensancha para aprovechar los costados.
+   Se deja ~70px a cada lado para que el botón ☰ no tape nada. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  main:has(#seccion-redes:not([hidden])) { max-width: calc(100vw - 140px); }
+}
