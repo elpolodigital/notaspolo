@@ -113,8 +113,13 @@ try { $("nombre").value = localStorage.getItem("slither_nombre") || ""; } catch 
 
 // ---------- Utilidades ----------
 const azar = (a, b) => a + Math.random() * (b - a);
-const rad = (m) => Math.min(26, 8 + Math.sqrt(m) * 1.1);
-const nseg = (m) => Math.min(220, 12 + Math.floor(m * 1.2));
+// TAMAÑO DEL CUERPO vs PUNTAJE. El puntaje es la masa × 10 (puntaje) y NO tiene tope: sigue subiendo hasta las metas de 100 000. Lo que tiene tope es el TAMAÑO del cuerpo, que crece
+// cada vez más despacio para que el gusano sea grande pero no ocupe todo el mapa. Hasta 268 de masa (2 680 puntos) el radio es el de siempre (8 + 1.1·√masa, llega a 26 px); desde ahí
+// sigue creciendo suave hacia R_TOPE (38 px; ≈ 99 % del tope a 100 000 puntos). El largo (segmentos) también se limita en píxeles (LARGO_MAX_PX) para que, al engordar, no se alargue de más.
+// Para los puntajes de antes (hasta 2 680) todo queda IGUAL que antes, así que el balance de los niveles actuales no cambia.
+const R_BASE = 26, M_BASE = 268, R_TOPE = 38, ESCALA_R = 3000, LARGO_MAX_PX = 4400;
+const rad = (m) => (m <= M_BASE ? 8 + Math.sqrt(m) * 1.1 : R_BASE + (R_TOPE - R_BASE) * (1 - Math.exp(-(m - M_BASE) / ESCALA_R)));
+const nseg = (m) => Math.min(220, 12 + Math.floor(m * 1.2), Math.floor(LARGO_MAX_PX / (rad(m) * 0.6)));
 const angDif = (a, b) => { const d = b - a; return Math.atan2(Math.sin(d), Math.cos(d)); };
 function puntoArena(margen) { const a = Math.random() * 6.2832, d = Math.sqrt(Math.random()) * (R - margen); return { x: Math.cos(a) * d, y: Math.sin(a) * d }; }
 
@@ -377,7 +382,7 @@ function iniciar(n, r) {   // n = número de nivel; sin n = Juego libre; r = 1, 
   let nombre;
   if (n) { try { nombre = localStorage.getItem("slither_nombre"); } catch (e) {} nombre = nombre || "Jugador"; }
   else { nombre = ($("nombre").value || "").trim().slice(0, 14) || "Jugador"; try { localStorage.setItem("slither_nombre", nombre); } catch (e) {} }
-  pintarRecord(); if (nivel) $("largo").textContent = "Largo: " + puntaje(M0) + " / " + nivel.meta;
+  pintarRecord(); if (nivel) $("largo").textContent = "Puntos: " + puntaje(M0) + " / " + nivel.meta;
   if (jug) { jug.muerta = true; serps = serps.filter((s) => s !== jug); }
   const q = puntoSeguro();
   jug = crearSerp(q.x, q.y, Math.random() * 6.2832, M0, false, nombre);
@@ -412,7 +417,7 @@ function finalizar() {   // el jugador murió
   if (nivel) {
     $("finTexto").textContent = "Llegaste a " + puntaje(maxM) + " de los " + nivel.meta + " puntos de la meta · Tiempo: " + tiempoTxt() + " · Serpientes derrotadas: " + matados + ".";
   } else {
-    $("finTexto").textContent = "Largo máximo: " + puntaje(maxM) + " · Tiempo: " + tiempoTxt() +
+    $("finTexto").textContent = "Puntos máximos: " + puntaje(maxM) + " · Tiempo: " + tiempoTxt() +
       " · Serpientes derrotadas: " + matados + (PUNTOS_LIBRE && pts ? " · +" + pts + " puntos para tu perfil (se envían cuando haya internet y hayas entrado con Google)" : "") +
       (puntaje(maxM) >= recordActual() && maxM > M0 ? ". ¡Nuevo récord!" : ".");
   }
@@ -451,7 +456,7 @@ function irAlMenu() {   // «MENÚ PRINCIPAL» = la pantalla de inicio: el juego
 function irAListo(n) {   // ARRANQUE: el nivel n a la vista (los bots se mueven), sin jugador, con la capa «Comenzar»
   nivel = nivelDe(n);
   if (mundoCfg !== claveCfg()) crearMundo();
-  pintarRecord(); $("largo").textContent = "Largo: " + puntaje(M0) + " / " + nivel.meta;
+  pintarRecord(); $("largo").textContent = "Puntos: " + puntaje(M0) + " / " + nivel.meta;
   jug = null; pausado = false;
   estado = "listo"; mostrar("menu", false); mostrar("comenzar", true); for (const b of $("comenzar").querySelectorAll("button")) b.disabled = false; menuBoton();
   try { $("btn-comenzar").focus({ preventScroll: true }); } catch (e) {}
@@ -474,7 +479,7 @@ const pausa = crearMenuPausa({
     HAY_MAPA && { icono: "📋", texto: "Niveles", clase: "b-azul", ayuda: "Vas a la zona de niveles. Se pierde lo avanzado en este nivel.", alElegir: () => irAlMapa(nivel.n) },
   ].filter(Boolean) : []),
   get textoSalir() { return nivel || rapida ? "Menú principal" : "Salir a elegir mapa y bots"; },
-  ayudaSalir: () => (nivel ? "Se pierde lo avanzado en este nivel." : rapida ? "La partida termina; tu mejor largo se guarda en el récord de esta dificultad." : "La partida termina; tu mejor largo se guarda en el récord."),
+  ayudaSalir: () => (nivel ? "Se pierde lo avanzado en este nivel." : rapida ? "La partida termina; tu mejor puntaje se guarda en el récord de esta dificultad." : "La partida termina; tu mejor puntaje se guarda en el récord."),
   alSalir: () => (nivel || rapida ? irAlMenu() : irALibre()),
 });
 // ☰ fuera de una partida = «Atrás»: vuelve al menú principal (dentro de la partida lo atiende la pausa)
@@ -544,7 +549,7 @@ function actualizar(dt) {
   if (estado === "jugando" && jug && !jug.muerta) {
     if (jug.m > maxM) maxM = jug.m;
     if (!nivel && puntaje(maxM) > recordActual()) { if (rapida) prog.rapida[rapida] = puntaje(maxM); else record = puntaje(maxM); pintarRecord(); guardarProg(); }
-    $("largo").textContent = "Largo: " + puntaje(jug.m) + (nivel ? " / " + nivel.meta : rango ? " · Puesto " + rango : "");
+    $("largo").textContent = "Puntos: " + puntaje(jug.m) + (nivel ? " / " + nivel.meta : rango ? " · Puesto " + rango : "");
     if (nivel && puntaje(jug.m) >= nivel.meta) victoria();
   }
   if (t >= tTabla) {
