@@ -103,3 +103,13 @@
 .rs-links-fila { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .rs-link-chip { padding: 4px 10px; font-size: 0.82rem; font-weight: 700; text-decoration: none; color: var(--nb-acento-oscuro, #3a7ebd); background: #fff; border: 1px solid var(--nb-borde, #bcd9f3); border-radius: 999px; }
 .rs-link-chip:hover { background: #eaf3fc; }
+
+/* CAUSA de «no me deja guardar»: las variables de color (--nb-acento…) de styles.css solo existen dentro de «.notas-caja».
+   La ventana de agregar está fuera de esa caja, así que el botón Guardar quedaba sin fondo (letras blancas sobre blanco) y no se veía. */
+.rs-fondo {
+  --nb-texto: #1d3a5c;
+  --nb-suave: #55789f;
+  --nb-acento: #4f94d4;
+  --nb-acento-oscuro: #3a7ebd;
+  --nb-borde: #bcd9f3;
+}
