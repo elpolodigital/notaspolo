@@ -1,7 +1,9 @@
 // Ruta: buscaminas/juego-buscaminas.js
-// Buscaminas con el «inicio con mapa» (ESTANDARES-juegos.md, sección 13; referencia: Puzle deslizante).
-// Al abrir se ve UNA SOLA VEZ la pantalla de inicio (♾️ Modo libre · ▶ Jugar · 🗺️ Mapa · ⚙️ Ajustes); de ahí en adelante el «menú principal» es el MAPA
-// del país donde va el jugador (compartido/mapa-niveles.js, modo soloPaises + unPais): 195 países × 20 niveles = 3 900, con México primero y China al final.
+// Buscaminas con el «inicio con mapa» SIN pantalla de inicio (ESTANDARES-juegos.md, sección 13 con el cambio del 27 nov 2026; referencia: Puzle deslizante).
+// Al abrir se ve directo el MAPA del país donde va el jugador (México si es nuevo), con «▶ Jugar» o «▶ Continuar» en el centro del país y arriba los botones
+// 🌍 Mapa · 🗂️ Niveles · ♾️ Modo libre · ℹ️ Info (compartido/mapa-niveles.js, modo soloPaises + unPais): 195 países × 20 niveles = 3 900, con México primero y China al final.
+// ⚙️ Ajustes va en la esquina de arriba a la izquierda, en el lugar del ☰ mientras el ☰ está oculto (vista principal del mapa); cuando el ☰ se ve (Pausa / «¿Salir?»),
+// Ajustes es una opción dentro de ese menú.
 import { encolarNivel } from "../compartido/cola-puntos.js";
 import { crearMenuPausa } from "../compartido/menu-pausa.js";
 import { crearEtapas } from "../compartido/etapas-mapa.js";
@@ -166,20 +168,19 @@ let tam = Math.floor(Number(leerLS("tam") ?? viejo));
 if (!(tam >= 1 && tam <= TAMANOS.length)) tam = 1;
 const guardarEleccion = () => { escribirLS("tam", tam); escribirLS("dif", dif); };
 
-let pantalla = "inicio";   // "inicio" (solo al abrir) | "libre" | "mapa" | "juego"
+let pantalla = "mapa";     // "mapa" (al abrir) | "libre" | "juego"
 let modo = "mapa";         // lo que se está jugando: "mapa" (niveles) o "libre" (Modo libre)
 let nivelMapa = 1;         // nivel del mapa en juego
 let mapaEnPrincipal = true; // ¿el mapa está en su vista principal (la del país)? Ahí el ☰ no se ve: el mapa ES el menú principal
 let N, celdas, botones, estado = "fuera", abiertas, banderas, t0, reloj, pausadoEn = 0, modoBandera = false, nube = null, mapa = null, boostsUsados = 0;
 
 // ===== Pantallas =====
-// «inicio» significa siempre «abrir el mapa»: el ☰, «Salir al mapa» y los botones de fin de nivel llevan al mapa, nunca a la pantalla de inicio.
+// Ya no hay pantalla de inicio: el mapa es lo primero que se ve y el único «menú principal». El ☰, «Salir al mapa» y los botones de fin de nivel llevan al mapa.
 function irA(p, n, alcanzado) {
   pantalla = p;
   clearInterval(reloj); pausadoEn = 0;
   tab.style.visibility = "";
   const jugando = p === "juego";
-  $("pantalla-inicio").hidden = p !== "inicio";
   $("pantalla-libre").hidden = p !== "libre";
   zona.hidden = controles.hidden = $("barra-nivel").hidden = $("cuadros").hidden = !jugando;
   $("btn-mapa-juego").hidden = modo === "libre";       // el 🗺️ solo en los niveles (el Modo libre no tiene mapa)
@@ -190,11 +191,13 @@ function irA(p, n, alcanzado) {
   if (p === "libre") pintarLibre();
   ubicarMonedas(); pintarMonedas(); pintarBoost();
 }
-// ☰ (sección 13.3): oculto en la pantalla de inicio y en la vista principal del mapa; «Atrás» en las vistas internas del mapa;
-// «Pausa» en una partida del Modo libre y «Volver al menú principal» en las demás pantallas
+// ☰ (sección 13.3): oculto en la vista principal del mapa; «Atrás» en las vistas internas del mapa; «Pausa» en una partida del Modo libre y
+// «Volver al menú principal» en las demás pantallas. ⚙️ Ajustes ocupa el lugar del ☰ cuando el ☰ está oculto (así nunca se ven los dos a la vez).
 function pintarBotonMenu() {
   const enMapa = !!mapa && mapa.abierto();
-  btnMenu.hidden = pantalla === "inicio" || (enMapa && mapaEnPrincipal);
+  const sinMenu = enMapa && mapaEnPrincipal;
+  btnMenu.hidden = sinMenu;
+  $("btn-ajustes").hidden = !sinMenu;
   const texto = enMapa ? "Atrás" : pantalla === "juego" && modo === "libre" ? "Pausa" : "Volver al menú principal";
   btnMenu.title = texto; btnMenu.setAttribute("aria-label", texto);
 }
@@ -685,18 +688,13 @@ btnSig.addEventListener("click", () => {
   } else if (tam < TAMANOS.length) { tam++; guardarEleccion(); nueva(); }
 });
 
-// ===== Pantalla de inicio (sección 13.2): se ve una sola vez =====
-// Jugar = el nivel que toca; mientras no se haya pasado ninguno, abre el mapa en el nivel 1 (con «▶ Jugar» en el centro de México)
-$("btn-inicio-jugar").addEventListener("click", () => { if (hechoMax() === 0) irA("mapa", 1); else jugarMapa(progresoMapa().max); });
-$("btn-inicio-libre").addEventListener("click", () => irA("libre"));
-$("btn-inicio-mapa").addEventListener("click", () => irA("mapa"));
-$("btn-inicio-ajustes").addEventListener("click", () => abrirAjustes());
 $("btn-libre-jugar").addEventListener("click", () => jugarLibre(tam));
+$("btn-ajustes").addEventListener("click", () => abrirAjustes());   // ⚙️ de la esquina (solo se ve en la vista principal del mapa)
 
 // ===== Menús de pausa (sección 13.6 y 13.7) =====
 // Mientras está abierto, el reloj se congela y el tablero se oculta (para que no sirva de «descanso» para pensar).
 function congelar() {
-  if (estado !== "jugando") return;
+  if (estado !== "jugando" || pausadoEn) return;   // si ya está congelado (Ajustes abierto desde la pausa) no se pierde el momento en que empezó
   pausadoEn = Date.now();
   clearInterval(reloj);
   tab.style.visibility = "hidden";
@@ -717,6 +715,7 @@ const pausaSalir = crearMenuPausa({
   textoSalir: "Salir al mapa",
   ayudaSalir: ayudaPerder,
   puedeAbrir: () => pantalla === "juego" && modo === "mapa",
+  extras: () => [{ icono: "⚙️", texto: "Ajustes", clase: "b-cielo", alElegir: () => abrirAjustes({ alCerrar: () => pausaSalir.abrir() }) }],   // el ☰ está a la vista: Ajustes va aquí dentro
   alAbrir: alAbrirPausa,
   alContinuar: () => descongelar(true),
   alSalir: () => { descongelar(false); irA("mapa", nivelMapa); },
@@ -728,6 +727,7 @@ const pausaLibre = crearMenuPausa({
   textoSalir: "Salir a elegir tablero",
   ayudaSalir: ayudaPerder,
   puedeAbrir: () => pantalla === "juego" && modo === "libre",
+  extras: () => [{ icono: "⚙️", texto: "Ajustes", clase: "b-cielo", alElegir: () => abrirAjustes({ alCerrar: () => pausaLibre.abrir() }) }],
   alAbrir: alAbrirPausa,
   alContinuar: () => descongelar(true),
   alSalir: () => { descongelar(false); irA("libre"); },
@@ -768,11 +768,12 @@ async function instalarJuego() {
     : "Abre el menú de Chrome (⋮) y elige «Instalar aplicación» o «Agregar a la pantalla de inicio». Si no aparece, comprueba que no estés en modo incógnito y que Chrome esté actualizado.");
 }
 
-// ===== ⚙️ Ajustes (sección 13.8; solo desde la pantalla de inicio) =====
+// ===== ⚙️ Ajustes (sección 13.8): desde el ⚙️ de la esquina (vista principal del mapa) o desde ☰ → Ajustes dentro de una partida =====
+// Abierto desde una pausa, el reloj sigue congelado y, al cerrar Ajustes, vuelve la ventana de pausa (alCerrar).
 // Lleva «Instalar solo este juego» (si no estás ya dentro de la app instalada) y el cambio de madera clara/oscura (el botón flotante 🌙/☀️ está
 // oculto con data-madera-boton="oculto"). No lleva «Borrar todo el historial» (MOSTRAR_BORRAR_HISTORIAL sería false): el juego se publica sin él.
 let ajustesAbierto = false;
-function abrirAjustes() {
+function abrirAjustes({ alCerrar } = {}) {
   if (ajustesAbierto) return;
   ajustesAbierto = true;
   const foco = document.activeElement;
@@ -787,6 +788,7 @@ function abrirAjustes() {
   function cerrar() {
     fondo.remove(); removeEventListener("keydown", tecla, true); notaInstalar = () => {}; ajustesAbierto = false;
     try { if (foco && foco.focus) foco.focus({ preventScroll: true }); } catch (e) {}
+    if (alCerrar) alCerrar();
   }
   addEventListener("keydown", tecla, true);
   fondo.addEventListener("click", (e) => { if (e.target === fondo) cerrar(); });
@@ -811,7 +813,7 @@ function abrirAjustes() {
   try { lista.querySelector("button").focus({ preventScroll: true }); } catch (e) {}
 }
 
-irA("inicio");   // única vez que se ve: al abrir el juego
+irA("mapa");   // lo primero que se ve: el país donde va el jugador (México si es nuevo), con «▶ Jugar» o «▶ Continuar» en el centro
 
 // ----- Sesión y nube (opcionales: si Firebase no carga, el juego igual funciona) -----
 let haySesion = false;
