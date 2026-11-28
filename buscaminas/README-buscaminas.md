@@ -2,12 +2,12 @@
 
 Ruta: `buscaminas/README-buscaminas.md` · Aquí se anotan las especificaciones del juego. Se va ampliando conforme se pidan cambios.
 
-Estándares que sigue: **inicio con mapa** (`ESTANDARES-juegos.md`, sección 13, el mismo de Puzle deslizante), **mapa solo de países** (sección A-bis) y **recompensas** (sección 12: 1 punto de portal por nivel pasado por primera vez).
+Estándares que sigue: **inicio con mapa** (`ESTANDARES-juegos.md`, sección 13, el de Puzle deslizante pero **sin pantalla de inicio**: ver `ESTANDARES-cambio-inicio.md`), **mapa solo de países** (sección A-bis) y **recompensas** (sección 12: 1 punto de portal por nivel pasado por primera vez).
 
 ## Archivos
 | Archivo | Para qué sirve |
 |---|---|
-| `index-buscaminas.html` | Las pantallas (inicio, Modo libre, partida) y los estilos del tablero. Todo lo demás sale de las clases compartidas de `compartido/inmersivo.css` (bloque «INICIO CON MAPA») |
+| `index-buscaminas.html` | Las pantallas (Modo libre y partida; el mapa lo dibuja `compartido/mapa-niveles.js`) y los estilos del tablero. Todo lo demás sale de las clases compartidas de `compartido/inmersivo.css` (bloque «INICIO CON MAPA») |
 | `juego-buscaminas.js` | Lógica: pantallas, mapa, tablero, zoom, récords, puntos, progreso en la nube, Ajustes e instalación |
 | `niveles-buscaminas.js` | Tamaño y minas de cada nivel (3 900) y del Modo libre. Son solo cuentas: no usa `document` ni Firebase |
 | `bloque-estrellas-para-inmersivo.css` | **Se pega al final de `compartido/inmersivo.css`** (estrellas `.est` / `.fila-est`, copiadas de Deslizante, que ya las tenía en su HTML). Sin él las estrellas no se ven. Después se pueden quitar del HTML de Deslizante |
@@ -15,25 +15,24 @@ Estándares que sigue: **inicio con mapa** (`ESTANDARES-juegos.md`, sección 13,
 | `manifest-buscaminas.webmanifest`, `sw-buscaminas.js`, `icono-180/192/512-buscaminas.png`, `icono-maskable-512-buscaminas.png` | Instalar solo este juego (ver el final) |
 
 ## Pantallas
-- **Pantalla de inicio** (se ve **una sola vez**, al abrir el juego o recargar): ♾️ Modo libre · ▶ Jugar (el doble de alto) · 🗺️ Mapa · ⚙️ Ajustes. Nada vuelve a ella: «inicio» siempre significa «abrir el mapa». *Jugar* abre el nivel que toca; mientras no se haya pasado ninguno abre el mapa en el nivel 1.
-- **Mapa = menú principal** (`compartido/mapa-niveles.js` con `soloPaises` y `unPais`, 4 columnas): la silueta del país donde va el jugador se llena de agua con cada nivel; «▶ Jugar» (hasta pasar el primer nivel) o «▶ Continuar · Nivel N» va en su centro. Botones: ♾️ Modo libre (`botonesExtra`), ℹ️ Info («Cómo se juega», `alInfo`), 🗺️ Mapa (el mundo con solo los países abiertos) y 🗂️ Niveles (los 20 del país). Cada botón de nivel muestra su tamaño y se pinta por dificultad: **verde fácil · azul normal · rojo difícil**.
+- **Sin pantalla de inicio** (27 nov 2026): al abrir el juego (o recargar) lo primero que se ve es el **mapa del país donde va el jugador**; si es nuevo, **México**, con «▶ Jugar» en el centro (después, «▶ Continuar · Nivel N»). Nada se muestra antes sobre la madera.
+- **Mapa = menú principal y primera pantalla** (`compartido/mapa-niveles.js` con `soloPaises` y `unPais`, 4 columnas): la silueta del país donde va el jugador se llena de agua con cada nivel; «▶ Jugar» (hasta pasar el primer nivel) o «▶ Continuar · Nivel N» va en su centro. **Arriba del mapa** están los botones: 🌍 Mapa (el mundo con solo los países abiertos), 🗂️ Niveles (los 20 del país), ♾️ Modo libre (`botonesExtra`) e ℹ️ Info («Cómo se juega», `alInfo`). **⚙️ Ajustes** va en la esquina de arriba a la izquierda (ver Navegación). Cada botón de nivel muestra su tamaño y se pinta por dificultad: **verde fácil · azul normal · rojo difícil**.
 - **Modo libre**: ver más abajo. No da puntos.
 - **Partida**: arriba al centro, 🗺️ y el botón verde con el nombre del nivel («Nivel 3 · México»; en Modo libre «♾️ Modo libre 😐»); debajo, tres cuadros azules **💣 Minas · ⏱ Tiempo · 🏆 Mejor**; el tablero centrado; el mensaje (en los niveles lleva las estrellas y la meta para la siguiente); y abajo los botones (🙂 · 🚩 · 💡 · 🔍 · ➡️). El chip de monedas pasa a la izquierda del 🗺️.
 
 ## Navegación
 - **🎮** (cuadrado, solo icono, `b-azuloscuro`): vuelve al portal. Se oculta en la app instalada sola.
-- **☰** (cuadrado, `b-verdeclaro`, solo icono; el texto va en `title` y `aria-label`):
+- **☰** (cuadrado, `b-verdeclaro`, solo icono; el texto va en `title` y `aria-label`) y **⚙️ Ajustes** (cuadrado, `b-cielo`, `id="btn-ajustes"`). **Nunca se ven los dos a la vez: ⚙️ ocupa el lugar del ☰ mientras el ☰ está oculto**. Cuando el ☰ se ve y abre una pausa, Ajustes es una opción dentro de esa ventana:
 
-| Pantalla | ☰ | Al tocarlo |
-|---|---|---|
-| Inicio | oculto | — |
-| Mapa, vista del país | oculto | — |
-| Mapa, vistas internas (🗺️ Mapa, 🗂️ Niveles) | «Atrás» | vuelve al país |
-| Opciones del Modo libre | «Volver al menú principal» | abre el mapa |
-| Partida de un nivel | «Volver al menú principal» | ventana «¿Salir?» |
-| Partida de Modo libre | «Pausa» | menú de pausa |
+| Pantalla | ☰ | ⚙️ | Al tocar el ☰ |
+|---|---|---|---|
+| Mapa, vista del país (**la de arriba al abrir**) | oculto | **visible** | — |
+| Mapa, vistas internas (🌍 Mapa, 🗂️ Niveles) | «Atrás» | oculto | vuelve al país |
+| Opciones del Modo libre | «Volver al menú principal» | oculto | abre el mapa |
+| Partida de un nivel | «Volver al menú principal» | oculto (va en «¿Salir?») | ventana «¿Salir?» |
+| Partida de Modo libre | «Pausa» | oculto (va en la pausa) | menú de pausa |
 
-- **«¿Salir?»** (niveles; también se abre con 🗺️ y con el botón verde del nombre): ▶ Seguir jugando · 🚪 Salir al mapa («Se pierde lo avanzado en este tablero.»). **Pausa** (Modo libre): ▶ Seguir jugando · 🚪 Salir a elegir tablero. Mientras están abiertas el reloj se congela y el tablero se oculta (no sirve de descanso para pensar); el tiempo en pausa no cuenta.
+- **«¿Salir?»** (niveles; también se abre con 🗺️ y con el botón verde del nombre): ▶ Seguir jugando · **⚙️ Ajustes** · 🚪 Salir al mapa («Se pierde lo avanzado en este tablero.»). **Pausa** (Modo libre): ▶ Seguir jugando · **⚙️ Ajustes** · 🚪 Salir a elegir tablero. Al elegir Ajustes el reloj sigue congelado y, al cerrarlos, vuelve la ventana de pausa. Mientras están abiertas el reloj se congela y el tablero se oculta (no sirve de descanso para pensar); el tiempo en pausa no cuenta.
 - **Esc**: abre y cierra las ventanas de pausa; en el Modo libre (opciones) vuelve al mapa; dentro del mapa sube un paso.
 - Arriba a la derecha, en columna: el chip de sesión y el de monedas (dentro de un nivel el de monedas pasa a la izquierda del 🗺️). ⛶ abajo a la derecha. El 🌙/☀️ flotante está oculto (`data-madera-boton="oculto"`): la madera se cambia en ⚙️ Ajustes.
 
@@ -86,7 +85,7 @@ Estándares que sigue: **inicio con mapa** (`ESTANDARES-juegos.md`, sección 13,
 - Progreso «local primero» con `conectar()` (`compartido/progreso.js`): se guarda siempre en el dispositivo y se sincroniza con la cuenta de Google cuando hay internet y sesión. Reglas al unir (`unir()` en `juego-buscaminas.js`): `mapa-hecho`, `e123` y `gastadas` = el **mayor**; los tiempos (`n123` y los del Modo libre) = el **menor**. `limpiar()` valida lo leído (descarta lo que no cuadra y acota a 3 900).
 - **Reinicio del 24 nov 2026**: antes el mapa tenía 22 600 niveles (32 estados + 194 países). Como el juego aún no se había lanzado, los datos guardados **sin `v: 2`** se limpian solos al abrir (en el dispositivo y en la nube): solo se conservan los récords del Modo libre; el avance del mapa y los récords por nivel se descartan. Los puntos que el perfil ya había recibido no bajan (si hiciera falta, `herramientas/reiniciar-puntos.mjs`). Si en un dispositivo de pruebas el agua del mapa se ve rara, basta `localStorage.removeItem("buscaminas-agua")` en la consola.
 
-## ⚙️ Ajustes (desde la pantalla de inicio)
+## ⚙️ Ajustes (desde el ⚙️ de la esquina, o dentro de la pausa)
 Ventana con el estilo de la pausa: **📲 Instalar solo este juego** (si no estás ya en la app instalada) · **🌙/☀️ Madera oscura/clara** · **Cerrar**. No lleva «Borrar todo el historial» (era solo para pruebas: `MOSTRAR_BORRAR_HISTORIAL` de Deslizante sería `false` al publicar).
 
 ## Instalar SOLO este juego (24 nov 2026)
@@ -107,6 +106,7 @@ Igual que Puzle deslizante (sección 13.9): otra app, con su propio ícono, y al
 - «Partidas guardadas» en el Modo libre (sección 13.7): no hay.
 
 ## Cambios recientes
+- **27 nov 2026 (inicio sin pantalla):** se quitó la pantalla de inicio sobre la madera (♾️ Modo libre · ▶ Jugar · 🗺️ Mapa · ⚙️ Ajustes). Ahora **el juego abre directo en el mapa**: México para quien empieza, con «▶ Jugar»/«▶ Continuar» en el centro y arriba los botones Mapa, Niveles, Modo libre e Info. **⚙️ Ajustes** pasó a la esquina de arriba a la izquierda, en el lugar del ☰ cuando el ☰ está oculto, y dentro de los menús «¿Salir?» y «Pausa» cuando el ☰ se ve. Al abrir Ajustes desde una pausa el reloj no se reinicia (`congelar()` ya no pisa el momento en que empezó).
 - **27 nov 2026:** **sin límite de banderas** (antes el tope era igual al número de minas del nivel: 8 o 10 en los primeros). Se quitaron los dos topes (`bandera()` y el boost). El proyecto se migró a otro repositorio de GitHub y a otro proyecto de Firebase (`portalpolo-864b8`): los archivos de Buscaminas no llevan ningún dato del proyecto anterior, así que no hizo falta cambiar nada en ellos. Lo guardado en el repositorio/proyecto viejo (progreso local y de la nube) no pasa al nuevo.
 - **24 nov 2026 (2.ª tanda):** **monedas** (15 a 45 por nivel, chip dorado), **estrellas por tiempo** (6 escalones, en el mapa y en el mensaje) y el boost **💡 Detectar mina** (300 monedas). Claves nuevas `e123` y `gastadas`. `bloque-estrellas-para-inmersivo.css` nuevo y herramienta de verificación ampliada.
 - **24 nov 2026:** el mapa pasa de 22 600 niveles (32 estados + 194 países × 100) a **3 900** (195 países × 20), con dificultad por país. Nuevo **inicio con mapa** (sección 13): pantalla de inicio, mapa de un solo país, botón verde con el nombre del nivel, tres cuadros de datos, «¿Salir?», 🎮 y ☰ cuadrados y ⚙️ Ajustes. **Modo libre** con 5 dificultades en emojis (antes «Modo infinito», 3) y récord por combinación. Progreso versionado (`v: 2`, `mapa-hecho` como un solo número) con reinicio del avance viejo. **Instalar solo este juego.** `verificar-niveles-buscaminas.mjs` nuevo.
