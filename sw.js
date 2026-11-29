@@ -6,14 +6,14 @@
 // 3) «sin-internet.html» queda solo como último recurso (si nunca se abrió la app con internet en este dispositivo).
 // 4) Sincronización en segundo plano (Background Sync): si quedan notas hechas sin internet, el navegador despierta este archivo
 //    al volver la conexión (aunque la ventana de la app esté cerrada) y las sube. Ver «subirColaEnSegundoPlano» al final.
-const CACHE = "polo-app-v19";
+const CACHE = "polo-app-v20";
 const PAGINA_OFFLINE = "sin-internet.html";
 const LIMITE_RED = 15000; // ms máximos por archivo al revisar actualizaciones en segundo plano
 
 // Imprescindibles: si no se pueden guardar, la instalación se reintenta después
-const CRITICOS = ["index.html", "styles.css", "app.js", "voz.js", "config.js", PAGINA_OFFLINE];
+const CRITICOS = ["index.html", "styles.css", "app.js", "config.js", PAGINA_OFFLINE];
 const OPCIONALES = [
-  "firebase.js", "audio-vigia.js", "guiones.js", "manifest-principal.json", "manifest.json", "icon.svg",
+  "firebase.js", "audio-vigia.js", "manifest-principal.json", "manifest.json", "icon.svg",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png",
   "imagenes/perfil.webp",
   "portada/portada-portada.css", "portada/portada-portada.js",

@@ -20,8 +20,8 @@
   <link rel="stylesheet" href="styles.css?v=120" />
   <link rel="stylesheet" href="tema-negro/tema-negro-tema-negro.css?v=2" />
   <link rel="stylesheet" href="portada/portada-portada.css?v=2" />
-  <link rel="stylesheet" href="dia-de-hoy/dia-de-hoy-dia-de-hoy.css?v=2" />
-  <link rel="stylesheet" href="redes-sociales/redes-sociales-redes-sociales.css?v=7" />
+  <link rel="stylesheet" href="dia-de-hoy/dia-de-hoy-dia-de-hoy.css?v=3" />
+  <link rel="stylesheet" href="redes-sociales/redes-sociales-redes-sociales.css?v=8" />
 </head>
 <body class="en-portada">
   <!-- Botón de tres rayas (esquina superior izquierda) -->
@@ -362,9 +362,6 @@
       </button>
       <button id="btn-menu-comandos" class="btn-menu" type="button" data-seccion="seccion-comandos">
         <span class="btn-menu-icono" aria-hidden="true">&#127897;</span><span class="btn-menu-texto">Comandos</span>
-      </button>
-      <button id="btn-menu-guiones" class="btn-menu" type="button" data-seccion="seccion-guiones">
-        <span class="btn-menu-icono" aria-hidden="true">&#127916;</span><span class="btn-menu-texto">Guiones</span>
       </button>
       </div>
     </nav>
@@ -1378,9 +1375,13 @@
             <span class="decor decor-4">&#127916;</span>
           </div>
           <header class="notas-cabecera rs-cabecera">
-            <button class="notas-btn notas-btn-sec" type="button" data-portada-inicio>&#8249; Inicio</button>
+            <div class="notas-cab-botones">
+              <button class="notas-btn notas-btn-sec" type="button" data-portada-inicio>&#8249; Inicio</button>
+              <button id="rs-volver" class="notas-btn notas-btn-sec" type="button" hidden>&#8249; Redes</button>
+            </div>
             <h2 id="seccion-redes-titulo">&#128241; Redes sociales</h2>
             <div class="notas-cab-botones">
+              <button id="rs-editar" class="notas-btn notas-btn-sec" type="button" hidden>&#9998; Editar</button>
               <button id="rs-actualizar" class="notas-btn-icono" type="button" title="Volver a leer las redes sociales de Google Sheets" aria-label="Actualizar redes sociales">&#8635;</button>
             </div>
           </header>
@@ -1430,15 +1431,6 @@
       </div>
     </section>
 
-    <!-- GUIONES (página: canales de YouTube, cada uno con zona de Notas y de Guiones; lo dibuja guiones.js y guarda en este dispositivo) -->
-    <section id="seccion-guiones" class="seccion seccion-pagina" hidden>
-      <div class="panel-notas panel-pagina">
-        <div class="notas-caja ejercicio-caja guiones-caja" role="region" aria-labelledby="gz-titulo">
-          <header class="notas-cabecera"><h2 id="gz-titulo">🎬 Guiones</h2></header>
-          <div id="gz-raiz" class="gz-raiz"></div>
-        </div>
-      </div>
-    </section>
 
     <!-- EMPRESAS/PROYECTOS (página, como Información Primordial; sus datos viven en la PRIMERA hoja, columnas H a N: Nombre | Fecha | Link | Imagen | Descripcion/Nota | zona de links | Id) -->
     <section id="seccion-empresas" class="seccion seccion-pagina" hidden>
@@ -2134,12 +2126,10 @@
 
   <script src="config.js?v=69"></script>
   <script src="app.js?v=130"></script>
-  <script src="voz.js?v=67"></script>
   <script src="audio-vigia.js?v=1"></script>
-  <script src="guiones.js?v=1"></script>
   <script src="portada/portada-portada.js?v=2"></script>
   <script src="dia-de-hoy/dia-de-hoy-dia-de-hoy.js?v=2"></script>
-  <script src="redes-sociales/redes-sociales-redes-sociales.js?v=7"></script>
+  <script src="redes-sociales/redes-sociales-redes-sociales.js?v=8"></script>
   <script src="empresas/empresas-empresas.js?v=2"></script>
   <script src="portal/portal-portal.js?v=2"></script>
   <script type="module" src="firebase.js?v=64"></script>
