@@ -6,7 +6,7 @@
 // 3) «sin-internet.html» queda solo como último recurso (si nunca se abrió la app con internet en este dispositivo).
 // 4) Sincronización en segundo plano (Background Sync): si quedan notas hechas sin internet, el navegador despierta este archivo
 //    al volver la conexión (aunque la ventana de la app esté cerrada) y las sube. Ver «subirColaEnSegundoPlano» al final.
-const CACHE = "polo-app-9bcef55a";
+const CACHE = "polo-app-48140ae3";
 const PAGINA_OFFLINE = "sin-internet.html";
 const LIMITE_RED = 15000; // ms máximos por archivo al revisar actualizaciones en segundo plano
 
