@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://script.google.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <title>Notas Polo</title>
-  <link rel="stylesheet" href="styles.css?v=121" />
+  <link rel="stylesheet" href="styles.css?v=122" />
   <link rel="stylesheet" href="tema-negro/tema-negro-tema-negro.css?v=2" />
   <link rel="stylesheet" href="portada/portada-portada.css?v=3" />
   <link rel="stylesheet" href="dia-de-hoy/dia-de-hoy-dia-de-hoy.css?v=4" />
@@ -372,26 +372,41 @@
         <div class="notas-cab-botones">
           <button id="td-actualizar" class="notas-btn-icono" type="button"
                   title="Volver a leer las tareas de Google Sheets" aria-label="Actualizar tareas">&#8635;</button>
+          <button id="td-config" class="notas-btn-icono" type="button" aria-expanded="false" aria-controls="td-config-panel"
+                  title="Configuración" aria-label="Configuración de las tareas diarias">&#9881;&#65039;</button>
         </div>
       </header>
       <div class="notas-cuerpo">
+        <!-- Configuración (engrane de arriba a la derecha): avisos del dispositivo y pantalla encendida -->
+        <div id="td-config-panel" class="td-config-panel" hidden>
+          <div class="td-alarmas-barra">
+            <button id="td-activar" class="notas-btn td-btn-sec" type="button">🔔 Activar avisos en este dispositivo</button>
+            <label class="td-pantalla"><input id="td-pantalla" type="checkbox" /> Mantener la pantalla encendida</label>
+          </div>
+          <p id="td-alarmas-info" class="td-info">Recibes una notificación con la flor de loto a la hora de cada tarea. Toca «Activar avisos» una vez en cada dispositivo.</p>
+        </div>
         <div id="td-sin-sesion" class="notas-aviso-sesion" hidden>
           <p>Inicia sesión con tu cuenta de Google para ver y guardar tus tareas.</p>
           <button id="td-ir-login" class="notas-btn" type="button">Iniciar sesión</button>
         </div>
         <div id="td-contenido">
           <div id="td-fijo" class="td-fijo"></div>
-          <div class="td-nueva">
+          <div class="td-barra-nueva">
+            <button id="td-abrir-nueva" class="notas-btn" type="button">+ Nueva tarea</button>
+          </div>
+          <div id="td-nueva" class="td-nueva" hidden>
             <input id="td-nuevo" type="text" maxlength="300" autocomplete="off" placeholder="Escribe una tarea obligatoria…" aria-label="Nueva tarea obligatoria diaria" />
-            <input id="td-hora-nueva" class="td-hora-campo" type="time" aria-label="Horario (opcional)" title="Horario (opcional)" />
-            <select id="td-alarma-nueva" aria-label="Alarma" title="Dónde llega la notificación (solo si pones horario)"></select>
-            <button id="td-agregar" class="notas-btn" type="button">+ Agregar</button>
+            <div class="td-opciones">
+              <label class="td-opcion"><input id="td-chk-hora" type="checkbox" /> ⏰ Horario</label>
+              <label class="td-opcion"><input id="td-chk-alarma" type="checkbox" /> 🔔 Notificación</label>
+            </div>
+            <input id="td-hora-nueva" class="td-hora-campo" type="time" aria-label="Horario" title="Horario" hidden />
+            <select id="td-alarma-nueva" aria-label="Alarma" title="Dónde llega la notificación" hidden></select>
+            <div class="td-nueva-botones">
+              <button id="td-agregar" class="notas-btn" type="button">+ Agregar</button>
+              <button id="td-cancelar-nueva" class="notas-btn notas-btn-sec" type="button">Cancelar</button>
+            </div>
           </div>
-          <div class="td-alarmas-barra">
-            <button id="td-activar" class="notas-btn td-btn-sec" type="button">🔔 Activar avisos en este dispositivo</button>
-            <label class="td-pantalla"><input id="td-pantalla" type="checkbox" /> Mantener la pantalla encendida</label>
-          </div>
-          <p id="td-alarmas-info" class="td-info">Recibes una notificación con la flor de loto a la hora de cada tarea. Toca «Activar avisos» una vez en cada dispositivo.</p>
           <p id="td-estado" class="notas-estado proy-estado-lista"></p>
           <div id="td-grid" class="td-grid"></div>
         </div>
@@ -2087,18 +2102,9 @@
                   title="Volver a leer de Google Sheets" aria-label="Actualizar Notas">&#8635;</button>
         </div>
       </header>
-      <div class="notas-cuerpo">
-        <div class="bazar-division" role="separator" aria-label="Favoritas">
-          <span class="bazar-division-linea" aria-hidden="true"></span>
-          <h3 class="bazar-division-titulo">&#11088; Favoritas</h3>
-          <span class="bazar-division-linea" aria-hidden="true"></span>
-        </div>
+      <div class="notas-cuerpo notas-cuerpo-unico">
+        <!-- Sin divisiones: arriba una barra con los notarios y debajo todas las notas en filas de 4 (las favoritas van primero) -->
         <div id="zona-notas-fav" class="zona-etiqueta"></div>
-        <div class="bazar-division" role="separator" aria-label="Mis notas">
-          <span class="bazar-division-linea" aria-hidden="true"></span>
-          <h3 class="bazar-division-titulo">&#128221; Mis notas</h3>
-          <span class="bazar-division-linea" aria-hidden="true"></span>
-        </div>
         <div id="zona-notas-imp" class="zona-etiqueta"></div>
       </div>
     </div>
@@ -2133,7 +2139,7 @@
   </main>
 
   <script src="config.js?v=69"></script>
-  <script src="app.js?v=131"></script>
+  <script src="app.js?v=133"></script>
   <script src="audio-vigia.js?v=1"></script>
   <script src="portada/portada-portada.js?v=3"></script>
   <script src="dia-de-hoy/dia-de-hoy-dia-de-hoy.js?v=2"></script>

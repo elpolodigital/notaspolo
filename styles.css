@@ -4111,3 +4111,108 @@ body.pantalla-extra .pt-marcos { display: none !important; }
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   main:has(#seccion-redes:not([hidden])) { max-width: calc(100vw - 140px); }
 }
+
+
+/* ---------- Tareas Obligatorias Diarias: «+ Nueva tarea», opciones y engrane ---------- */
+.td-fijo { margin-bottom: 22px; }
+.td-barra-nueva { margin: 0 0 6px; }
+.td-barra-nueva[hidden] { display: none; }
+.td-nueva[hidden], .td-config-panel[hidden] { display: none; }
+.td-nueva { margin-top: 4px; }
+.td-nueva .td-opciones { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.td-opcion { display: flex; gap: 6px; align-items: center; font-size: 0.9rem; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.td-nueva .td-nueva-botones { flex: 1 1 100%; display: flex; gap: 8px; flex-wrap: wrap; }
+.td-nueva .td-hora-campo[hidden], .td-nueva select[hidden] { display: none; }
+.td-config-panel { margin: 0 0 14px; padding: 12px 14px; background: rgba(255, 255, 255, 0.92); border-radius: 14px; box-shadow: 0 4px 12px rgba(60, 30, 100, 0.18); }
+.td-config-panel .td-alarmas-barra { margin-top: 0; }
+
+
+/* ---------- Notas (botón de arriba): sin divisiones ----------
+   Barra de notarios hasta arriba (25 % menos alta que una nota) y debajo todas las notas en filas de 4 columnas;
+   las favoritas (⭐) salen primero y se destacan. */
+.notas-cuerpo-unico {
+  --nu-gap: 12px;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--nu-gap);
+  align-items: start;
+  align-content: start; /* las filas no se estiran para llenar la pantalla */
+  flex: none; /* el cuerpo crece con las notas (la caja es la que se desplaza), así las filas no se aplastan */
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+/* Las zonas, su contenido y sus listas dejan de ser cajas: todas las notas caen en la misma cuadrícula */
+.notas-cuerpo-unico #zona-notas-fav,
+.notas-cuerpo-unico #zona-notas-imp,
+.notas-cuerpo-unico .zona-contenido:not([hidden]),
+.notas-cuerpo-unico .zona-lista { display: contents; }
+.notas-cuerpo-unico .zona-sin-sesion { grid-column: 1 / -1; }
+.notas-cuerpo-unico .zona-nueva-btn,
+.notas-cuerpo-unico .zona-actualizar { display: none; }
+.notas-cuerpo-unico .notas-barra { grid-column: 1 / -1; order: -1; margin: 0; min-height: 0; } /* solo muestra avisos de carga; si no hay, no ocupa fila */
+.notas-cuerpo-unico .notas-barra:has(.zona-estado-lista:empty) { display: none; }
+.notas-cuerpo-unico .zona-lista .notas-vacio { grid-column: 1 / -1; }
+
+/* Notas: cuadritos cuadrados, igual que en Trabajo y Pendientes */
+.notas-cuerpo-unico .zona-cuadrito {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+.notas-cuerpo-unico .ej-chip-resumen { padding: 10px; }
+.notas-cuerpo-unico .ej-chip-nombre { font-size: 0.85rem; }
+.notas-cuerpo-unico .ej-chip-desc { font-size: 0.72rem; -webkit-line-clamp: 4; }
+/* Favoritas: destacadas, sin separación */
+.notas-cuerpo-unico .zona-cuadrito-favorita {
+  outline: 3px solid #f5b50a;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 6px 16px rgba(245, 181, 10, 0.5);
+}
+
+/* Barra de notarios: alto = 75 % del alto de una nota (la nota es cuadrada: su alto es el ancho de una columna) */
+.notas-notarios-barra {
+  grid-column: 1 / -1;
+  order: -2;
+  box-sizing: border-box;
+  height: calc((100cqw - 3 * var(--nu-gap)) / 4 * 0.75);
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(40, 10, 80, 0.2);
+}
+.notas-notarios-barra .nt-zona,
+.notas-notarios-barra .nt-barra,
+.notas-notarios-barra .nt-grid { display: flex; align-items: stretch; flex: none; gap: 8px; margin: 0; }
+.notas-notarios-barra .nt-grid:empty { display: none; }
+.notas-notarios-barra .nt-zona + .nt-zona .nt-nuevo { display: none; } /* un solo botón «+ Notario» */
+.notas-notarios-barra .nt-nuevo { align-self: center; flex: none; white-space: nowrap; padding: 6px 10px; font-size: 0.8rem; }
+.notas-notarios-barra .nt-estado { align-self: center; font-size: 0.7rem; }
+.notas-notarios-barra .nt-estado:empty { display: none; }
+.notas-notarios-barra .nt-cuadro {
+  flex: none;
+  width: clamp(110px, 22cqw, 190px);
+  height: 100%;
+  min-height: 0;
+  padding: 5px 8px;
+  gap: 1px;
+  overflow: hidden;
+  justify-content: center;
+}
+.notas-notarios-barra .nt-cuadro-nombre { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notas-notarios-barra .nt-cuadro-desc { display: none; }
+.notas-notarios-barra .nt-cuadro-meta { font-size: 0.62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) {
+  .notas-cuerpo-unico { --nu-gap: 8px; }
+  .notas-cuerpo-unico .ej-chip-resumen { padding: 6px; }
+  .notas-cuerpo-unico .ej-chip-nombre { font-size: 0.72rem; }
+  .notas-cuerpo-unico .ej-chip-desc { font-size: 0.62rem; -webkit-line-clamp: 3; }
+  .notas-notarios-barra { padding: 4px 6px; }
+}

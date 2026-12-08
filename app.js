@@ -3395,7 +3395,7 @@ const ZONAS_ETIQUETA = [
     crear: "+ Crear nota", nuevo: "Nueva nota", editar: "Editar nota",
     guardar: "Guardar nota", marcador: "Escribe una nota nueva…",
     vacio: "Aún no hay notas. ¡Escribe la primera! ✨", borrar: "¿Eliminar esta nota?",
-    cuadritos: true, pagina: true, elegirEtiqueta: true, columnas: true, // línea central: notas a la izquierda y notarios a la derecha
+    cuadritos: true, pagina: true, elegirEtiqueta: true, // una sola cuadrícula de 4 columnas; los notarios van en la barra de arriba
   },
   {
     // Botón nuevo «Notas»: las notas marcadas con la ⭐ (de cualquier zona y con cualquier etiqueta; no depende de la etiqueta)
@@ -3403,7 +3403,7 @@ const ZONAS_ETIQUETA = [
     crear: "+ Crear favorita", nuevo: "Nueva nota favorita", editar: "Editar nota favorita",
     guardar: "Guardar favorita", marcador: "Escribe una nota favorita…",
     vacio: "Aún no tienes favoritas. Toca la ☆ de cualquier nota para marcarla. ⭐", borrar: "¿Eliminar esta nota?",
-    cuadritos: true, pagina: true, elegirEtiqueta: true, columnas: true,
+    cuadritos: true, pagina: true, elegirEtiqueta: true, sinMas: true, // sus notas salen primero en la misma cuadrícula de «Notas»
   },
   {
     // Vive dentro de la página de Bazar (debajo de una división; en: «seccion-bazar»). El botón «Pedidos de Yeso» de la barra lateral abre Bazar y baja hasta aquí
@@ -4218,6 +4218,7 @@ function crearZonaEtiqueta(cfg) {
     const ordenadas = notasOrdenadas();
     // La zona de Favoritas se guía por la ⭐ de cada nota; las demás, por su etiqueta
     let lista = ordenadas.filter((n) => (cfg.favoritas ? !!n.favorito : (n.etiqueta || "General") === cfg.etiqueta));
+    if (cfg.seccion === "notas-imp") lista = lista.filter((n) => !n.favorito); // las favoritas ya salen primero (zona de Favoritas)
     let extra = []; // notas de otras zonas que se reflejan aquí (solo con calendario y «tambien»; ya no se usa)
     if (calCuad && z.calDia) {
       lista = lista.filter((n) => claveDeNota(n) === z.calDia);
@@ -4225,7 +4226,11 @@ function crearZonaEtiqueta(cfg) {
     }
     const deProyectos = cfg.pagina && !cfg.favoritas ? notasDeProyectosConEtiqueta(cfg.etiqueta) : [];
     // Si no hay nada, simplemente no se muestra ningún texto
-    lista.forEach((n) => z.lista.appendChild(crearTarjeta(n)));
+    lista.forEach((n) => {
+      const t = crearTarjeta(n);
+      if (cfg.favoritas) t.classList.add("zona-cuadrito-favorita"); // se destacan en la primera fila
+      z.lista.appendChild(t);
+    });
     deProyectos.forEach((x) => z.lista.appendChild(crearCuadritoProyecto(x.d, x.n)));
     extra.forEach((n) => z.lista.appendChild(crearCuadrito(n, true)));
     if (cfg.pagina) {
@@ -4275,7 +4280,7 @@ function crearZonaEtiqueta(cfg) {
   q(".zona-ir-login").addEventListener("click", abrirLateral);
 
   // Botón «+» pequeño, a la derecha del nombre de la sección (el título de su división o, si no hay, el de la página)
-  if (cfg.pagina) {
+  if (cfg.pagina && !cfg.sinMas) {
     const mas = document.createElement("button");
     mas.type = "button";
     mas.className = "zona-mas-titulo";
@@ -6937,6 +6942,12 @@ function abrirFormDe(d) {
   deCreada.hidden = !(d && d.fecha);
   deCreada.textContent = d && d.fecha ? "Creada el " + ipFechaCorta(d.fecha) : "";
   deBorrar.hidden = !d || (deEsColab() && !d.propia); // una cuenta colaboradora solo borra las que ella añadió
+  // Una deuda ajena (para la cuenta colaboradora) se abre solo para leer: sin «Guardar» y con los campos bloqueados
+  const soloLeer = !!(d && deEsColab() && !d.propia);
+  deGuardar.hidden = soloLeer;
+  deNombre.readOnly = soloLeer;
+  deDescripcion.readOnly = soloLeer;
+  if (soloLeer) deFormTitulo.textContent = "Deuda (solo lectura)";
   deFinalizar.hidden = !d || deEsColab(); // solo una deuda ya guardada se puede dar por finalizada (y solo el dueño)
   deFinalizar.disabled = false;
   deEl("de-tarea").closest("label").hidden = deEsColab(); // «Tareas por Terminar» es del dueño
@@ -15166,17 +15177,19 @@ async function cargarTareasDiarias() {
 async function agregarTareaDiaria() {
   const texto = tdNuevo.value.trim().slice(0, 300);
   if (!texto) { setEstado(tdEstado, "Escribe la tarea primero", "error"); return; }
-  const hora = tdHoraNueva.value || "";
+  const conHora = !!document.getElementById("td-chk-hora").checked;
+  const conAlarma = conHora && !!document.getElementById("td-chk-alarma").checked;
+  const hora = conHora ? (tdHoraNueva.value || "") : "";
+  if (conHora && !hora) { setEstado(tdEstado, "Elige el horario o desmarca «Horario»", "error"); return; }
   if (hora && !TD_HORA_OK.test(hora)) { setEstado(tdEstado, "El horario no es válido", "error"); return; }
-  const alarma = hora ? tdAlarmaNueva.value : "";
+  const alarma = hora && conAlarma ? tdAlarmaNueva.value : "";
   const id = tdNuevoId();
   tdAgregar.disabled = true;
   setEstado(tdEstado, "Guardando…");
   try {
     await llamarNotas("tarea_diaria_agregar", { id, texto, hora, alarma });
     tareasDiarias.push({ id, texto, hora, alarma });
-    tdNuevo.value = "";
-    tdHoraNueva.value = "";
+    tdCerrarNueva();
     setEstado(tdEstado, "Tarea agregada ✓", "ok");
     dibujarTareasDiarias();
   } catch (e) {
@@ -15692,6 +15705,42 @@ function entrarTareas() {
 // Las tareas se vuelven a leer cada 10 minutos (por si se cambiaron desde otro dispositivo)
 setInterval(() => { if (sesionVigente() && !tdCargando && !tdSonando) cargarTareasDiarias(); }, 10 * 60 * 1000);
 
+// La tarea nueva se escribe en un cuadro que se abre con «+ Nueva tarea»; horario y notificación son opciones que se activan ahí
+const tdFormNueva = document.getElementById("td-nueva");
+const tdChkHora = document.getElementById("td-chk-hora");
+const tdChkAlarma = document.getElementById("td-chk-alarma");
+function tdAplicarOpciones() {
+  if (tdChkAlarma.checked && !tdChkHora.checked) tdChkHora.checked = true; // la notificación necesita horario
+  tdHoraNueva.hidden = !tdChkHora.checked;
+  tdAlarmaNueva.hidden = !(tdChkHora.checked && tdChkAlarma.checked);
+}
+function tdCerrarNueva() {
+  tdNuevo.value = "";
+  tdHoraNueva.value = "";
+  tdChkHora.checked = false;
+  tdChkAlarma.checked = false;
+  tdAplicarOpciones();
+  tdFormNueva.hidden = true;
+  document.getElementById("td-abrir-nueva").hidden = false;
+}
+document.getElementById("td-abrir-nueva").addEventListener("click", () => {
+  tdFormNueva.hidden = false;
+  document.getElementById("td-abrir-nueva").hidden = true;
+  tdNuevo.focus();
+});
+document.getElementById("td-cancelar-nueva").addEventListener("click", tdCerrarNueva);
+tdChkHora.addEventListener("change", () => {
+  if (!tdChkHora.checked) tdChkAlarma.checked = false;
+  tdAplicarOpciones();
+});
+tdChkAlarma.addEventListener("change", tdAplicarOpciones);
+// Engrane de arriba a la derecha: avisos en este dispositivo y pantalla encendida
+const tdBtnConfig = document.getElementById("td-config");
+const tdPanelConfig = document.getElementById("td-config-panel");
+tdBtnConfig.addEventListener("click", () => {
+  tdPanelConfig.hidden = !tdPanelConfig.hidden;
+  tdBtnConfig.setAttribute("aria-expanded", tdPanelConfig.hidden ? "false" : "true");
+});
 tdAgregar.addEventListener("click", agregarTareaDiaria);
 tdNuevo.addEventListener("keydown", (e) => { if (e.key === "Enter") agregarTareaDiaria(); });
 document.getElementById("td-actualizar").addEventListener("click", () => {
@@ -16370,11 +16419,16 @@ function ntRecargarSiHaySesion() {
     const z = zonaEt(clave);
     montarNotario(clave, z.contenido, z.lista);
   });
-  // Notas (arriba): «Mis notas» y «Favoritas» llevan sus notarios en la columna derecha
-  ["notas-imp", "notas-fav"].forEach((clave) => {
-    const z = zonaEt(clave);
-    if (z && z.colNotarios) montarNotario(clave, z.colNotarios, null);
-  });
+  // Notas (arriba): una barra con los notarios, hasta arriba de la zona (los de «Mis notas» y los que se hicieron en «Favoritas»)
+  (function () {
+    const zf = zonaEt("notas-fav");
+    if (!zf) return;
+    const barra = document.createElement("div");
+    barra.className = "notas-notarios-barra";
+    zf.contenido.insertBefore(barra, zf.contenido.firstChild);
+    montarNotario("notas-imp", barra, null);
+    montarNotario("notas-fav", barra, null);
+  })();
   [
     ["ejercicio", "ej-contenido"],
     ["deudas", "de-contenido"],
