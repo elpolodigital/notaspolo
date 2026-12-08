@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://script.google.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <title>Notas Polo</title>
-  <link rel="stylesheet" href="styles.css?v=124" />
+  <link rel="stylesheet" href="styles.css?v=125" />
   <link rel="stylesheet" href="tema-negro/tema-negro-tema-negro.css?v=2" />
   <link rel="stylesheet" href="portada/portada-portada.css?v=5" />
   <link rel="stylesheet" href="dia-de-hoy/dia-de-hoy-dia-de-hoy.css?v=4" />
@@ -1064,6 +1064,10 @@
             <p id="de-colab-estado" class="notas-estado"></p>
             <button id="de-colab-cerrar" class="notas-btn notas-btn-sec" type="button">Cerrar</button>
           </div>
+          <!-- Orden de las deudas: por defecto como se añadieron; este botón alterna por fecha de creación -->
+          <div class="de-orden-barra">
+            <button id="de-orden" class="notas-btn notas-btn-sec" type="button" aria-label="Cambiar el orden de las deudas">&#8645; Orden: como las añadí</button>
+          </div>
           <p id="de-estado" class="notas-estado proy-estado-lista"></p>
           <div id="de-chips" class="ej-chips"></div>
         </div>
@@ -1077,6 +1081,10 @@
           <input id="de-nombre" type="text" maxlength="80" placeholder="Ej. Préstamo a Juan" autocomplete="off" />
         </label>
         <p id="de-creada" class="notas-estado" hidden></p>
+        <label class="notas-campo">
+          <span>Fecha de creación (puedes poner una anterior)</span>
+          <input id="de-fecha" type="date" />
+        </label>
         <label class="notas-campo" hidden>
           <span>Guardar en</span>
           <select id="de-destino">
@@ -2149,7 +2157,7 @@
   </main>
 
   <script src="config.js?v=69"></script>
-  <script src="app.js?v=135"></script>
+  <script src="app.js?v=136"></script>
   <script src="audio-vigia.js?v=1"></script>
   <script src="portada/portada-portada.js?v=4"></script>
   <script src="dia-de-hoy/dia-de-hoy-dia-de-hoy.js?v=2"></script>

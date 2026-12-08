@@ -6885,6 +6885,8 @@ const deForm = deEl("de-form");
 const deFormTitulo = deEl("de-form-titulo");
 const deNombre = deEl("de-nombre");
 const deCreada = deEl("de-creada");
+const deFecha = deEl("de-fecha");
+const deOrdenBtn = deEl("de-orden");
 const deFinalizar = deEl("de-finalizar");
 const deDescripcion = deEl("de-descripcion");
 const deDestino = deEl("de-destino");
@@ -6905,9 +6907,38 @@ function deAutorTexto(d) {
 let deCargadas = false;
 let deEditando = null; // deuda abierta en la ventana (null = deuda nueva)
 
+// Orden de la lista: "orden" = como se añadieron; "antiguas" = la deuda más vieja primero; "recientes" = la más nueva primero.
+// Las deudas sin fecha de creación van al final en los dos órdenes por fecha.
+let deOrden = "orden";
+const DE_ORDENES = {
+  orden: "⇅ Orden: como las añadí",
+  antiguas: "⇅ Fecha: más antigua primero",
+  recientes: "⇅ Fecha: más reciente primero",
+};
+function deudasOrdenadas() {
+  if (deOrden === "orden") return deudas;
+  const dir = deOrden === "antiguas" ? 1 : -1;
+  return deudas
+    .map((d, i) => ({ d, i }))
+    .sort((a, b) => {
+      if (!a.d.fecha && !b.d.fecha) return a.i - b.i;
+      if (!a.d.fecha) return 1;
+      if (!b.d.fecha) return -1;
+      if (a.d.fecha === b.d.fecha) return a.i - b.i;
+      return a.d.fecha < b.d.fecha ? -dir : dir;
+    })
+    .map((x) => x.d);
+}
+deOrdenBtn.addEventListener("click", () => {
+  const claves = Object.keys(DE_ORDENES);
+  deOrden = claves[(claves.indexOf(deOrden) + 1) % claves.length];
+  dibujarChipsDe();
+});
+
 function dibujarChipsDe() {
+  deOrdenBtn.textContent = DE_ORDENES[deOrden];
   deChips.innerHTML = "";
-  deudas.forEach((d) => {
+  deudasOrdenadas().forEach((d) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "ej-chip ej-chip-resumen";
@@ -6957,15 +6988,17 @@ function abrirFormDe(d) {
   deDescripcion.value = d ? d.descripcion : "";
   deDestino.value = (d && d.destino !== "drive") ? "sheets" : "drive";
   migDe.actualizar(d);
-  // La fecha de creación se anota sola al guardar una deuda nueva y no se cambia al editarla
-  deCreada.hidden = !(d && d.fecha);
-  deCreada.textContent = d && d.fecha ? "Creada el " + ipFechaCorta(d.fecha) : "";
+  // Fecha de creación: por defecto hoy, pero se puede poner la de la nota original (y cambiarla al editar)
+  deCreada.hidden = true;
+  deFecha.value = d ? d.fecha || "" : ipHoy();
+  deFecha.max = ipHoy();
   deBorrar.hidden = !d || (deEsColab() && !d.propia); // una cuenta colaboradora solo borra las que ella añadió
   // Una deuda ajena (para la cuenta colaboradora) se abre solo para leer: sin «Guardar» y con los campos bloqueados
   const soloLeer = !!(d && deEsColab() && !d.propia);
   deGuardar.hidden = soloLeer;
   deNombre.readOnly = soloLeer;
   deDescripcion.readOnly = soloLeer;
+  deFecha.disabled = soloLeer;
   if (soloLeer) deFormTitulo.textContent = "Deuda (solo lectura)";
   deFinalizar.hidden = !d || deEsColab(); // solo una deuda ya guardada se puede dar por finalizada (y solo el dueño)
   deFinalizar.disabled = false;
@@ -6988,8 +7021,8 @@ async function guardarDe() {
   }
   const editando = deEditando;
   const id = editando ? editando.id : String(Date.now() * 1000 + Math.floor(Math.random() * 1000));
-  // Deuda nueva: se anota el día de hoy como fecha de creación. Al editar se conserva la que ya tenía.
-  const fecha = editando ? editando.fecha || "" : ipHoy();
+  // Fecha de creación: la que se puso (puede ser anterior a hoy). Si se deja vacía: hoy al crear, o la que ya tenía al editar.
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(deFecha.value) ? deFecha.value : editando ? editando.fecha || "" : ipHoy();
   const d = { id, nombre, fecha, descripcion: deDescripcion.value.trim(), destino: deDestino.value };
   deGuardar.disabled = true;
   setEstado(deFormEstado, "Guardando…");
@@ -6997,7 +7030,7 @@ async function guardarDe() {
     await llamarNotas(editando ? "deuda_editar" : "deuda_agregar", d);
     if (editando) deudas = deudas.map((x) => (x.id === id ? d : x));
     else deudas.push(d);
-    if (!editando && tareaPedida("de-tarea")) await anotarTareaDeZona({ idRecuerdo: id, nombre, dia: d.fecha, texto: d.descripcion, estadoId: "de-estado" });
+    if (!editando && tareaPedida("de-tarea")) await anotarTareaDeZona({ idRecuerdo: id, nombre, dia: ipHoy(), texto: d.descripcion, estadoId: "de-estado" });
     cerrarFormDe();
     dibujarChipsDe();
   } catch (err) {

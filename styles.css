@@ -4224,3 +4224,7 @@ body.pantalla-extra .pt-marcos { display: none !important; }
 .trabajo-caja .tr-pag[hidden] { display: none; }
 .trabajo-caja .notas-cab-botones { display: flex; align-items: center; gap: 8px; }
 .trabajo-caja .nt-zona { margin-top: 16px; }
+
+/* Deudas: botón para ordenar por fecha de creación */
+.de-orden-barra { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+.de-orden-barra .notas-btn { padding: 8px 14px; font-size: 0.85rem; }
