@@ -49,9 +49,8 @@ body.en-portada #inicio-tareas { display: none !important; }
   .portada-chico { font-size: 0.72rem; }
 }
 
-/* «‹ Inicio»: solo se ve en el menú de «Personal» (en la portada y dentro de las zonas no) */
-body.en-portada #btn-volver-portada,
-body.en-seccion #btn-volver-portada { display: none; }
+/* «‹ Inicio»: se ve en Personal, en Trabajo y dentro de las zonas (no en la portada); su posición está más abajo */
+body.en-portada #btn-volver-portada { display: none; }
 
 /* Zonas nuevas (Empresas, Redes sociales, Portal): llevan su propio botón «‹ Inicio», así que no se muestran
    el menú de «Personal» ni «‹ Menú principal» */
@@ -69,3 +68,102 @@ body.en-modulo #btn-volver-menu { display: none !important; }
   color: var(--nb-texto, #1d3a5c);
 }
 .md-proximamente p { margin: 6px 0; }
+
+
+/* ---------- Título: «Notas Polo» solo en la pantalla de inicio; dentro de Personal, Trabajo y las zonas dice solo «Notas» ---------- */
+body:not(.en-portada) .solo-portada { display: none; }
+
+/* ---------- Botón largo «Deudas» (pantalla de inicio) ----------
+   Mitad de alto que Empresas / Redes sociales / Portal y tan largo como los tres juntos. */
+.portada-fila-1 { grid-template-columns: minmax(0, 1fr); }
+.portada-largo {
+  flex-direction: row;
+  gap: 12px;
+  min-height: 56px;
+  border-radius: 18px;
+  font-size: 1.05rem;
+}
+.portada-largo .portada-icono { font-size: 1.7rem; }
+@media (max-width: 600px) {
+  .portada-largo { min-height: 46px; border-radius: 14px; font-size: 0.95rem; }
+  .portada-largo .portada-icono { font-size: 1.4rem; }
+}
+
+/* ---------- «‹ Inicio»: fijo arriba, al lado del botón de pantallas abiertas ----------
+   Se ve en Personal, en Trabajo y dentro de cualquier zona (en la portada no hace falta; las zonas nuevas traen el suyo).
+   ☰ (14 px, 44 de ancho) · pantallas (68 px, 44 de ancho) · «‹ Inicio» (120 px). */
+#btn-volver-portada {
+  position: fixed;
+  top: 14px;
+  left: 120px;
+  z-index: 60;
+  box-sizing: border-box;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  box-shadow: 0 4px 14px rgba(40, 10, 80, 0.35);
+}
+body.en-portada #btn-volver-portada,
+body.en-modulo #btn-volver-portada,
+body.pt-oculto #btn-volver-portada,
+body.pantalla-extra #btn-volver-portada { display: none; }
+/* Si las pantallas múltiples están ocultas, el botón sube a donde estaba el de pantallas */
+body.pt-oculto #btn-volver-portada { display: inline-flex; left: 68px; }
+body.pt-oculto.en-portada #btn-volver-portada,
+body.pt-oculto.en-modulo #btn-volver-portada,
+body.pt-oculto.pantalla-extra #btn-volver-portada { display: none; }
+/* Fuera de la pantalla de inicio el título baja un poco, para no quedar debajo de los botones fijos (☰, pantallas e Inicio) */
+body:not(.en-portada) .encabezado { padding-top: 64px; }
+
+/* ---------- Menú de Personal: 3 botones grandes en fila + botones de los lados ---------- */
+.menu-retirados { display: none !important; }
+.menu-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* En el menú (celular) los 5 botones de los lados quedan en una sola fila: Calendario · Bazar · Ejercicio · Diario · Pendientes */
+
+/* PC: dentro de una zona, arriba los 3 botones grandes en fila y los de los lados en las paredes de la zona */
+@media (min-width: 1060px) {
+  body.en-seccion .menu { --lado-rail: 96px; }
+  body.en-seccion .menu-tres { max-width: 788px; margin: 0 auto; }
+  body.en-seccion .menu-izq,
+  body.en-seccion .menu-der {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+  }
+  body.en-seccion .menu-izq { right: calc(50% + 410px); }
+  body.en-seccion .menu-der { left: calc(50% + 410px); }
+  body.en-seccion .menu-izq .btn-menu,
+  body.en-seccion .menu-der .btn-menu { width: var(--lado-rail); font-size: 0.8rem; }
+  body.en-seccion .menu-izq .btn-menu-icono,
+  body.en-seccion .menu-der .btn-menu-icono { font-size: 1.8rem; }
+}
+
+/* ---------- Cuenta colaboradora (por ejemplo tu mamá): solo ve la pantalla de inicio con «Deudas» ---------- */
+body.rol-colaborador .portada-fila-2,
+body.rol-colaborador .portada-fila-3 { display: none; }
+body.rol-colaborador .menu,
+body.rol-colaborador #btn-volver-menu { display: none !important; }
+body.rol-colaborador #btn-pantallas,
+body.rol-colaborador #pt-marcos { display: none !important; }
+.de-solo-admin { }
+body.rol-colaborador .de-solo-admin { display: none !important; }
+
+/* ---------- Colaboradores de Deudas ---------- */
+.de-colab-barra { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.de-colab-panel { margin: 0 0 12px; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--nb-borde, #bcd9f3); color: var(--nb-texto, #1d3a5c); }
+.de-colab-panel h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.de-colab-panel p { margin: 4px 0 8px; font-size: 0.88rem; }
+.de-colab-lista { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.de-colab-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #f2f7fd; border: 1px solid var(--nb-borde, #bcd9f3); }
+.de-colab-item span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
+.de-colab-nueva { display: flex; flex-wrap: wrap; gap: 8px; }
+.de-colab-nueva input { flex: 1 1 160px; min-width: 0; font: inherit; font-size: 0.92rem; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--nb-borde, #bcd9f3); color: var(--nb-texto, #1d3a5c); background: #fff; }
+.de-autor { display: block; margin-top: 2px; font-size: 0.7rem; opacity: 0.8; }
+body.rol-colaborador #btn-juegos,
+body.rol-colaborador #btn-galeria,
+body.rol-colaborador #btn-sin-internet,
+body.rol-colaborador .lateral-separador { display: none !important; }

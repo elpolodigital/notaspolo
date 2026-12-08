@@ -37,10 +37,16 @@
     window.scrollTo(0, 0);
   }
 
+  // «Personal»: lo primero que se abre es el Calendario (con Notas, Tareas Obligatorias Diarias y Tareas por Terminar arriba)
   function abrirPersonal() {
     enPersonal = true;
     body.classList.remove("en-portada");
-    try { if (typeof actualizarTareasInicio === "function") actualizarTareasInicio(); } catch (e) {}
+    if (typeof window.mostrarSeccion === "function") window.mostrarSeccion("calendario");
+    if (zonaAbierta() !== "calendario") {
+      // No se pudo abrir (había algo sin guardar): se queda donde estaba
+      if (!zonaAbierta()) body.classList.add("en-portada");
+    }
+    sincronizar();
     window.scrollTo(0, 0);
   }
 
@@ -79,6 +85,19 @@
   var menu = document.querySelector(".encabezado .menu");
   if (menu && menu.parentNode) menu.parentNode.insertBefore(volver, menu);
 
+  // Los botones de los lados y los 3 grandes de Personal: desde ahí, «‹ Menú principal» vuelve al menú de Personal
+  if (menu) menu.addEventListener("click", function (ev) { if (ev.target.closest(".btn-menu")) enPersonal = true; }, true);
+
+  // «‹ Menú principal» en una zona abierta desde la pantalla de inicio (Trabajo, Deudas…): vuelve a la pantalla de inicio
+  var btnMenuPrincipal = document.getElementById("btn-volver-menu");
+  if (btnMenuPrincipal) {
+    btnMenuPrincipal.addEventListener("click", function (ev) {
+      if (enPersonal) return; // dentro de Personal sigue funcionando como siempre
+      ev.stopImmediatePropagation();
+      irInicio();
+    }, true);
+  }
+
   // Los botones «‹ Inicio» de las zonas nuevas
   document.querySelectorAll("[data-portada-inicio]").forEach(function (b) { b.addEventListener("click", irInicio); });
 
@@ -89,5 +108,18 @@
     else sincronizar();
   });
 
-  window.poloPortada = { mostrar: mostrarPortada, irInicio: irInicio };
+  // Cuenta colaboradora (por ejemplo tu mamá): solo ve la pantalla de inicio con «Deudas» y entra directo ahí.
+  // (El Apps Script también le niega todo lo demás: esto solo esconde lo que no puede usar.)
+  function aplicarRol() {
+    var colab = false;
+    try { colab = !!(typeof usuario !== "undefined" && usuario && usuario.rol === "colaborador" && sesionVigente()); } catch (e) {}
+    var estaba = body.classList.contains("rol-colaborador");
+    body.classList.toggle("rol-colaborador", colab);
+    if (colab && zonaAbierta() !== "seccion-deudas") abrirZona("seccion-deudas");
+    if (!colab && estaba) irInicio(); // se cerró la sesión de la cuenta colaboradora
+  }
+  aplicarRol();
+
+  window.poloPortada = { mostrar: mostrarPortada, irInicio: irInicio, aplicarRol: aplicarRol };
+  window.poloAplicarRol = aplicarRol;
 })();

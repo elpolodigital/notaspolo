@@ -1,19 +1,7 @@
 /* Día de Hoy (zona nueva, dia-de-hoy.js) y ajustes del menú principal. Sistema aparte: no cambia styles.css. */
 
-/* Botones del menú principal que ya no se usan. Se ocultan en vez de borrarlos porque app.js todavía
-   los busca por su id al arrancar (si faltaran, la app se detendría con el aviso de «archivos desactualizados»).
-   - Día de Hoy y Empresas/Proyectos: zonas retiradas por ahora.
-   - Revisar Notas, Información Primordial y Comandos: retirados.
-   (El botón Diario vuelve a verse: antes se abría desde Día de Hoy y ahora se abre directo desde el menú.) */
-#btn-menu-hoy,          /* Día de Hoy */
-#btn-menu-empresas,     /* Empresas/Proyectos */
-#btn-menu-notas,        /* Revisar Notas */
-#btn-menu-informacion,  /* Información Primordial */
-#btn-menu-comandos {    /* Comandos */
-  display: none !important;
-}
-/* Con los otros dos botones grandes ocultos, «Tareas Obligatorias Diarias» ocupa todo el ancho de la fila */
-.menu-tres { grid-template-columns: minmax(0, 1fr); }
+/* Los botones retirados del menú (Día de Hoy, Empresas/Proyectos, Revisar Notas, Deudas, Información Primordial, Comandos y Trabajo)
+   viven ocultos dentro de .menu-retirados (ver index.html y portada-portada.css). */
 
 .dia-caja .notas-cuerpo { padding: 6px 16px 18px; }
 .dh-raiz { display: flex; flex-direction: column; gap: 12px; }

@@ -982,7 +982,7 @@ async function crearSesionDispositivo(credencialGoogle) {
   if (!configurado()) return null;
   try {
     const j = await llamarSesion("sesion_crear", credencialGoogle, { dispositivo: nombreDispositivo() });
-    if (j.ok && j.token && j.exp) return { token: j.token, exp: j.exp };
+    if (j.ok && j.token && j.exp) return { token: j.token, exp: j.exp, rol: j.rol || "admin" };
   } catch (e) {
     /* se usa la credencial de Google */
   }
@@ -997,6 +997,7 @@ async function renovarSesionDispositivo() {
     sesionRechazada(j);
     if (j.ok && j.exp && usuario && usuario.tipo === "dispositivo") {
       usuario.exp = j.exp;
+      if (j.rol) usuario.rol = j.rol;
       guardarUsuario();
       programarCaducidad();
     }
@@ -1021,6 +1022,7 @@ function decodificarJWT(token) {
 function dibujarCuenta() {
   cuentaSin.hidden = !!usuario;
   cuentaCon.hidden = !usuario;
+  try { if (window.poloAplicarRol) window.poloAplicarRol(); } catch (e) {} // cuenta colaboradora: solo se ve «Deudas»
   if (!usuario) {
     cerrarDispositivos();
     return;
@@ -1044,7 +1046,13 @@ async function respuestaGoogle(resp) {
     googleAviso.hidden = true;
     // Primero se intenta el pase de larga duración de este dispositivo; si no, se usa el token de Google
     const pase = await crearSesionDispositivo(resp.credential);
+    // «rol»: «admin» (todo) o «colaborador» (solo Deudas). Si no hubo pase de dispositivo, se le pregunta al Apps Script con el token de Google
+    let rol = pase ? pase.rol : "";
+    if (!rol && configurado()) {
+      try { const r = await llamarSesion("sesion_renovar", resp.credential); if (r && r.ok) rol = r.rol || "admin"; } catch (e) { /* sin conexión: se asume el rol normal */ }
+    }
     usuario = {
+      rol: rol || "admin",
       nombre: p.name || "",
       correo: p.email || "",
       foto: p.picture || "",
@@ -1453,6 +1461,8 @@ async function llamarNotasRed(accion, extra, limiteMs) {
   if (!configurado()) throw new Error("Falta configurar config.js");
   const idToken = credencialVigente();
   if (!idToken) throw new Error("Inicia sesión con Google");
+  // Cuenta colaboradora: solo Deudas (el Apps Script también lo rechaza; así ni se hacen las llamadas)
+  if (usuario && usuario.rol === "colaborador" && !/^deuda_/.test(String(accion))) throw new Error("Esta cuenta solo puede usar Deudas");
   const ctl = limiteMs ? new AbortController() : null;
   const reloj = ctl ? setTimeout(() => ctl.abort(), limiteMs) : null;
   let j;
@@ -6858,7 +6868,16 @@ const deGuardar = deEl("de-guardar");
 const deBorrar = deEl("de-borrar");
 const deFormEstado = deEl("de-form-estado");
 
-let deudas = []; // [{ id, nombre, fecha, descripcion, destino }]  (fecha = día de creación, aaaa-mm-dd)
+let deudas = []; // [{ id, nombre, fecha, descripcion, destino, autor, propia }]  (fecha = día de creación, aaaa-mm-dd; autor = correo del colaborador que la añadió)
+// Cuenta colaboradora (por ejemplo tu mamá): solo puede ver Deudas, añadir deudas y modificar las que ella añadió
+const deEsColab = () => !!(usuario && usuario.rol === "colaborador");
+// Quién añadió una deuda, para mostrarlo en su recuadro ("" si la añadió un administrador)
+function deAutorTexto(d) {
+  if (!d.autor) return deEsColab() ? "Añadida por el dueño" : "";
+  if (deEsColab()) return d.propia ? "La añadiste tú" : "Añadida por " + d.autor.split("@")[0];
+  const c = deColabLista.find((x) => String(x.correo).toLowerCase() === String(d.autor).toLowerCase());
+  return "Añadida por " + ((c && c.nombre) || d.autor.split("@")[0]);
+}
 let deCargadas = false;
 let deEditando = null; // deuda abierta en la ventana (null = deuda nueva)
 
@@ -6876,6 +6895,8 @@ function dibujarChipsDe() {
     const t = document.createElement("span");
     t.className = "ej-chip-desc";
     t.textContent = resumenCorto(d.descripcion, 70);
+    const quien = deAutorTexto(d);
+    if (quien) { const a = document.createElement("span"); a.className = "de-autor"; a.textContent = "👤 " + quien; t.appendChild(a); }
     if (d.fecha) {
       // ipFechaCorta («aaaa-mm-dd» -> «dd/mm/aaaa») está definida más abajo, en Información Primordial
       b.title = d.nombre + " (creada el " + ipFechaCorta(d.fecha) + ")";
@@ -6915,9 +6936,11 @@ function abrirFormDe(d) {
   // La fecha de creación se anota sola al guardar una deuda nueva y no se cambia al editarla
   deCreada.hidden = !(d && d.fecha);
   deCreada.textContent = d && d.fecha ? "Creada el " + ipFechaCorta(d.fecha) : "";
-  deBorrar.hidden = !d;
-  deFinalizar.hidden = !d; // solo una deuda ya guardada se puede dar por finalizada
+  deBorrar.hidden = !d || (deEsColab() && !d.propia); // una cuenta colaboradora solo borra las que ella añadió
+  deFinalizar.hidden = !d || deEsColab(); // solo una deuda ya guardada se puede dar por finalizada (y solo el dueño)
   deFinalizar.disabled = false;
+  deEl("de-tarea").closest("label").hidden = deEsColab(); // «Tareas por Terminar» es del dueño
+  if (deEsColab()) deEl("de-tarea").value = "";
   setEstado(deFormEstado, "");
   deForm.hidden = false;
   deNombre.focus();
@@ -7026,8 +7049,87 @@ function actualizarPanelDeudas() {
   }
 }
 
+// ----- Colaboradores (solo para el dueño): otras cuentas de Google que pueden ver Deudas y añadir deudas -----
+let deColabLista = []; // [{ correo, nombre, desde }]
+const deColabPanel = deEl("de-colab-panel");
+const deColabLista_ = deEl("de-colab-lista");
+const deColabEstado = deEl("de-colab-estado");
+function dibujarColabDe() {
+  deColabLista_.innerHTML = "";
+  if (!deColabLista.length) {
+    const v = document.createElement("p");
+    v.textContent = "Todavía no hay colaboradores.";
+    deColabLista_.appendChild(v);
+    return;
+  }
+  deColabLista.forEach((c) => {
+    const fila = document.createElement("div");
+    fila.className = "de-colab-item";
+    const t = document.createElement("span");
+    t.textContent = (c.nombre ? c.nombre + " · " : "") + c.correo;
+    const q = document.createElement("button");
+    q.type = "button";
+    q.className = "notas-btn proy-btn-borrar";
+    q.textContent = "Quitar";
+    q.addEventListener("click", () => quitarColabDe(c));
+    fila.append(t, q);
+    deColabLista_.appendChild(fila);
+  });
+}
+async function cargarColabDe() {
+  setEstado(deColabEstado, "Cargando…");
+  try {
+    const j = await llamarNotas("colaborador_listar");
+    deColabLista = Array.isArray(j.colaboradores) ? j.colaboradores : [];
+    setEstado(deColabEstado, "");
+    dibujarColabDe();
+    dibujarChipsDe(); // los recuadros muestran el nombre del colaborador
+  } catch (err) {
+    setEstado(deColabEstado, "Error: " + err.message + " — ¿ya pegaste el codigo.gs nuevo y publicaste una nueva versión?", "error");
+  }
+}
+function abrirColabDe() {
+  if (deEsColab()) return;
+  deColabPanel.hidden = false;
+  dibujarColabDe();
+  cargarColabDe();
+}
+async function agregarColabDe() {
+  const correo = deEl("de-colab-correo").value.trim();
+  const nombre = deEl("de-colab-nombre").value.trim();
+  if (!correo) { setEstado(deColabEstado, "Escribe el correo de Google de la persona", "error"); return; }
+  setEstado(deColabEstado, "Guardando…");
+  try {
+    const j = await llamarNotas("colaborador_agregar", { correo, nombre });
+    deColabLista = Array.isArray(j.colaboradores) ? j.colaboradores : deColabLista;
+    deEl("de-colab-correo").value = "";
+    deEl("de-colab-nombre").value = "";
+    setEstado(deColabEstado, "Listo ✓ Esa persona ya puede entrar con su cuenta de Google y verá solo Deudas.", "ok");
+    dibujarColabDe();
+  } catch (err) {
+    setEstado(deColabEstado, "Error: " + err.message, "error");
+  }
+}
+async function quitarColabDe(c) {
+  if (!window.confirm("¿Quitar a " + (c.nombre || c.correo) + "? Su sesión se cerrará en todos sus dispositivos. Las deudas que añadió se quedan.")) return;
+  setEstado(deColabEstado, "Quitando…");
+  try {
+    const j = await llamarNotas("colaborador_quitar", { correo: c.correo });
+    deColabLista = Array.isArray(j.colaboradores) ? j.colaboradores : [];
+    setEstado(deColabEstado, "");
+    dibujarColabDe();
+    dibujarChipsDe();
+  } catch (err) {
+    setEstado(deColabEstado, "Error: " + err.message, "error");
+  }
+}
+deEl("de-colab-abrir").addEventListener("click", abrirColabDe);
+deEl("de-colab-cerrar").addEventListener("click", () => { deColabPanel.hidden = true; });
+deEl("de-colab-agregar").addEventListener("click", agregarColabDe);
+
 // Se llama al entrar a la página de Deudas (desde mostrarSeccion)
 function entrarDeudas() {
+  deColabPanel.hidden = true;
   cerrarFormDe();
   panelDe.hidden = false;
   dibujarChipsDe();
@@ -14673,6 +14775,10 @@ function cerrarHoy() {
 }
 
 hyEl("hy-cerrar").addEventListener("click", cerrarHoy);
+// «Día de Hoy» ya no tiene botón en el menú: se abre desde el calendario («☀️ Todo hoy») y la × regresa al calendario
+hyEl("hy-cerrar").addEventListener("click", () => mostrarSeccion("calendario"));
+const btnCalTodoHoy = document.getElementById("cal-todo-hoy");
+if (btnCalTodoHoy) btnCalTodoHoy.addEventListener("click", () => mostrarSeccion("seccion-hoy"));
 hyEl("hy-actualizar").addEventListener("click", () => {
   if (sesionVigente()) cargarHoy();
   else actualizarPanelHoy();

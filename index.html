@@ -17,10 +17,10 @@
   <link rel="preconnect" href="https://script.google.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <title>Notas Polo</title>
-  <link rel="stylesheet" href="styles.css?v=120" />
+  <link rel="stylesheet" href="styles.css?v=121" />
   <link rel="stylesheet" href="tema-negro/tema-negro-tema-negro.css?v=2" />
-  <link rel="stylesheet" href="portada/portada-portada.css?v=2" />
-  <link rel="stylesheet" href="dia-de-hoy/dia-de-hoy-dia-de-hoy.css?v=3" />
+  <link rel="stylesheet" href="portada/portada-portada.css?v=3" />
+  <link rel="stylesheet" href="dia-de-hoy/dia-de-hoy-dia-de-hoy.css?v=4" />
   <link rel="stylesheet" href="redes-sociales/redes-sociales-redes-sociales.css?v=8" />
 </head>
 <body class="en-portada">
@@ -272,7 +272,7 @@
   </div>
 
   <header class="encabezado">
-    <h1>Notas Polo</h1>
+    <h1>Notas<span class="solo-portada"> Polo</span></h1>
     <!-- PORTADA (pantalla de inicio): arriba Personal (izquierda) y Trabajo (derecha); abajo Empresas, Redes sociales y Portal.
          «Personal» muestra el menú de siempre. Lo maneja portada/portada-portada.js -->
     <section id="portada" class="portada" aria-label="Inicio">
@@ -295,6 +295,13 @@
           <span class="portada-icono" aria-hidden="true">&#127760;</span><span>Portal</span>
         </button>
       </div>
+      <!-- Botón largo «Deudas»: mitad de alto que los de arriba y tan largo como los tres juntos (de Empresas a Portal).
+           Es el único acceso que también pueden usar las cuentas colaboradoras (por ejemplo tu mamá). -->
+      <div class="portada-fila portada-fila-1">
+        <button id="portada-deudas" class="portada-btn portada-largo" type="button" data-ir="seccion-deudas">
+          <span class="portada-icono" aria-hidden="true">&#128176;</span><span>Deudas</span>
+        </button>
+      </div>
     </section>
     <!-- Tareas por Terminar a la vista: las notas de esa zona, en fila de izquierda a derecha (se llena en app.js; solo en el menú principal) -->
     <section id="inicio-tareas" class="inicio-tareas" aria-label="Tareas por terminar" hidden>
@@ -304,41 +311,23 @@
     <!-- Botones cuadrados con emoji. Orden: Calendario, Notas, Deudas, Bazar, Ejercicio, Diario, Pendientes, Trabajo, Información Primordial, Comandos. Arriba de todos va el botón grande «Día de Hoy».
          Cada botón abre su propia sección (Ejercicio y Diario con su propio calendario). -->
     <nav class="menu" aria-label="Secciones">
-      <!-- Fila superior: dos botones cuadrados iguales, que juntos ocupan el mismo ancho que «Día de Hoy».
-           Izquierda: Notas (las más importantes). Derecha: Tareas por Terminar (todos los pendientes de todas las zonas). -->
-      <div class="menu-superior">
-        <button id="btn-menu-notas-imp" class="btn-menu btn-menu-grande" type="button" data-seccion="seccion-notas-imp">
+      <!-- Los 3 botones grandes, siempre en fila de izquierda a derecha: Notas · Tareas Obligatorias Diarias · Tareas por Terminar -->
+      <div class="menu-tres">
+        <button id="btn-menu-notas-imp" class="btn-menu btn-menu-hoy" type="button" data-seccion="seccion-notas-imp">
           <span class="btn-menu-icono" aria-hidden="true">&#128204;</span><span class="btn-menu-texto">Notas</span>
         </button>
-        <button id="btn-menu-tareas-pend" class="btn-menu btn-menu-grande" type="button" data-seccion="seccion-tareas-pend">
+        <button id="btn-menu-tareas" class="btn-menu btn-menu-hoy btn-menu-tareas" type="button" data-seccion="seccion-tareas">
+          <span class="btn-menu-icono" aria-hidden="true">&#128203;</span><span class="btn-menu-texto">Tareas Obligatorias Diarias</span>
+        </button>
+        <button id="btn-menu-tareas-pend" class="btn-menu btn-menu-hoy" type="button" data-seccion="seccion-tareas-pend">
           <span class="btn-menu-icono" aria-hidden="true">&#9203;</span><span class="btn-menu-texto">Tareas por Terminar</span>
         </button>
       </div>
-      <!-- Los 3 botones grandes van SIEMPRE en fila (izquierda a derecha) -->
-      <div class="menu-tres">
-      <button id="btn-menu-hoy" class="btn-menu btn-menu-hoy" type="button" data-seccion="seccion-dia">
-        <span class="btn-menu-icono" aria-hidden="true">&#9728;&#65039;</span><span class="btn-menu-texto">Día de Hoy</span>
-      </button>
-      <!-- Botón grande «Empresas/Proyectos»: igual que «Día de Hoy», justo debajo. Abre la sección Empresas/Proyectos. -->
-      <button id="btn-menu-empresas" class="btn-menu btn-menu-hoy btn-menu-empresas" type="button" data-seccion="seccion-empresas">
-        <span class="btn-menu-icono" aria-hidden="true">&#127970;</span><span class="btn-menu-texto">Empresas/Proyectos</span>
-      </button>
-      <!-- Botón grande «Tareas Obligatorias Diarias»: igual que los dos de arriba. Abre un notario de tareas fijas. -->
-      <button id="btn-menu-tareas" class="btn-menu btn-menu-hoy btn-menu-tareas" type="button" data-seccion="seccion-tareas">
-        <span class="btn-menu-icono" aria-hidden="true">&#128203;</span><span class="btn-menu-texto">Tareas Obligatorias Diarias</span>
-      </button>
-      </div>
-      <!-- Los 10 botones: 5 a la izquierda (Calendario → Ejercicio) y 5 a la derecha (Diario → Comandos). En PC, dentro de una zona
-           se muestran como columnas en las paredes exteriores de la zona. -->
+      <!-- Botones de los lados: Calendario · Bazar · Ejercicio (izquierda) y Diario · Pendientes (derecha).
+           «Deudas» ahora vive en la pantalla de inicio. -->
       <div class="menu-izq">
       <button class="btn-menu" type="button" data-seccion="calendario">
         <span class="btn-menu-icono" aria-hidden="true">&#128197;</span><span class="btn-menu-texto">Calendario</span>
-      </button>
-      <button id="btn-menu-notas" class="btn-menu" type="button" data-seccion="seccion-notas">
-        <span class="btn-menu-icono" aria-hidden="true">&#128221;</span><span class="btn-menu-texto">Revisar Notas</span>
-      </button>
-      <button id="btn-menu-deudas" class="btn-menu" type="button" data-seccion="seccion-deudas">
-        <span class="btn-menu-icono" aria-hidden="true">&#128176;</span><span class="btn-menu-texto">Deudas</span>
       </button>
       <button id="btn-menu-bazar" class="btn-menu" type="button" data-seccion="seccion-bazar">
         <span class="btn-menu-icono" aria-hidden="true">&#128717;&#65039;</span><span class="btn-menu-texto">Bazar</span>
@@ -354,15 +343,17 @@
       <button class="btn-menu" type="button" data-seccion="actividades">
         <span class="btn-menu-icono" aria-hidden="true">&#127919;</span><span class="btn-menu-texto">Pendientes</span>
       </button>
-      <button class="btn-menu" type="button" data-seccion="trabajo">
-        <span class="btn-menu-icono" aria-hidden="true">&#128188;</span><span class="btn-menu-texto">Trabajo</span>
-      </button>
-      <button id="btn-menu-informacion" class="btn-menu" type="button" data-seccion="seccion-informacion">
-        <span class="btn-menu-icono" aria-hidden="true">&#11088;</span><span class="btn-menu-texto">Información Primordial</span>
-      </button>
-      <button id="btn-menu-comandos" class="btn-menu" type="button" data-seccion="seccion-comandos">
-        <span class="btn-menu-icono" aria-hidden="true">&#127897;</span><span class="btn-menu-texto">Comandos</span>
-      </button>
+      </div>
+      <!-- Botones retirados del menú. Siguen aquí, ocultos, porque app.js todavía los busca por su id al arrancar
+           (si faltaran, la app se detendría con el aviso de «archivos desactualizados»). No se ven ni se pueden usar. -->
+      <div class="menu-retirados" hidden>
+        <button id="btn-menu-hoy" class="btn-menu" type="button" data-seccion="seccion-dia" tabindex="-1">Día de Hoy</button>
+        <button id="btn-menu-empresas" class="btn-menu" type="button" data-seccion="seccion-empresas" tabindex="-1">Empresas/Proyectos</button>
+        <button id="btn-menu-notas" class="btn-menu" type="button" data-seccion="seccion-notas" tabindex="-1">Revisar Notas</button>
+        <button id="btn-menu-deudas" class="btn-menu" type="button" data-seccion="seccion-deudas" tabindex="-1">Deudas</button>
+        <button id="btn-menu-informacion" class="btn-menu" type="button" data-seccion="seccion-informacion" tabindex="-1">Información Primordial</button>
+        <button id="btn-menu-comandos" class="btn-menu" type="button" data-seccion="seccion-comandos" tabindex="-1">Comandos</button>
+        <button class="btn-menu" type="button" data-seccion="trabajo" tabindex="-1">Trabajo</button>
       </div>
     </nav>
   </header>
@@ -418,6 +409,7 @@
         <button id="cal-siguiente" class="btn-cal" aria-label="Mes siguiente">&#8250;</button>
         <button id="cal-hoy" class="btn-cal btn-hoy">Hoy</button>
         <button id="cal-actualizar" class="btn-cal" title="Volver a leer los datos de Google Sheets" aria-label="Actualizar datos">&#8635;</button>
+        <button id="cal-todo-hoy" class="btn-cal" type="button" title="Ver todo lo que tiene la fecha de hoy en todas las zonas">&#9728;&#65039; Todo hoy</button>
       </div>
 
       <p id="cal-estado" class="cal-estado" hidden></p>
@@ -1041,6 +1033,22 @@
         </div>
 
         <div id="de-contenido">
+          <!-- Colaboradores: solo el dueño. Otra cuenta de Google (por ejemplo tu mamá) que puede ver Deudas y añadir deudas -->
+          <div class="de-colab-barra de-solo-admin">
+            <button id="de-colab-abrir" class="notas-btn notas-btn-sec" type="button">&#128101; Colaboradores</button>
+          </div>
+          <div id="de-colab-panel" class="de-colab-panel de-solo-admin" hidden>
+            <h3>&#128101; Colaboradores de Deudas</h3>
+            <p>Una persona colaboradora entra con su propia cuenta de Google (por ejemplo tu mamá, desde su teléfono) y solo ve Deudas: puede añadir deudas y ver las que tú añades. No ve tus notas, calendario ni nada más.</p>
+            <div id="de-colab-lista" class="de-colab-lista"></div>
+            <div class="de-colab-nueva">
+              <input id="de-colab-correo" type="email" maxlength="120" placeholder="Correo de Google" autocomplete="off" aria-label="Correo de Google del colaborador" />
+              <input id="de-colab-nombre" type="text" maxlength="60" placeholder="Nombre (ej. Mamá)" autocomplete="off" aria-label="Nombre del colaborador" />
+              <button id="de-colab-agregar" class="notas-btn" type="button">Agregar</button>
+            </div>
+            <p id="de-colab-estado" class="notas-estado"></p>
+            <button id="de-colab-cerrar" class="notas-btn notas-btn-sec" type="button">Cerrar</button>
+          </div>
           <p id="de-estado" class="notas-estado proy-estado-lista"></p>
           <div id="de-chips" class="ej-chips"></div>
         </div>
@@ -2125,9 +2133,9 @@
   </main>
 
   <script src="config.js?v=69"></script>
-  <script src="app.js?v=130"></script>
+  <script src="app.js?v=131"></script>
   <script src="audio-vigia.js?v=1"></script>
-  <script src="portada/portada-portada.js?v=2"></script>
+  <script src="portada/portada-portada.js?v=3"></script>
   <script src="dia-de-hoy/dia-de-hoy-dia-de-hoy.js?v=2"></script>
   <script src="redes-sociales/redes-sociales-redes-sociales.js?v=8"></script>
   <script src="empresas/empresas-empresas.js?v=2"></script>
