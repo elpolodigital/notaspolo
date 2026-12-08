@@ -167,3 +167,42 @@ body.rol-colaborador #btn-juegos,
 body.rol-colaborador #btn-galeria,
 body.rol-colaborador #btn-sin-internet,
 body.rol-colaborador .lateral-separador { display: none !important; }
+
+
+/* ---------- Trabajo y Deudas: zonas aparte (sin el menú de Personal) y con su propio color ---------- */
+body.zona-aparte .menu,
+body.zona-aparte #btn-volver-menu,
+body.zona-aparte #inicio-tareas { display: none !important; }
+
+/* Pantalla de inicio: cada botón grande con su propio color (antes Personal y Trabajo se veían iguales) */
+.portada-btn[data-ir="personal"] { background: linear-gradient(135deg, #ffffff, #efe6ff); border-color: #cdb6f3; }
+.portada-btn[data-ir="personal"]:hover { background: #e3d3ff; }
+.portada-btn[data-ir="trabajo"] { background: linear-gradient(135deg, #ffffff, #cfe6ff); border-color: #8fbfee; color: #12305a; }
+.portada-btn[data-ir="trabajo"]:hover { background: #b9dbff; }
+.portada-btn[data-ir="seccion-deudas"] { background: linear-gradient(135deg, #ffffff, #ffe9c4); border-color: #f0c98a; color: #5a3a06; }
+.portada-btn[data-ir="seccion-deudas"]:hover { background: #ffdca0; }
+
+/* Trabajo: fondo azul; Deudas: fondo verde-dorado (Personal conserva el morado) */
+body.tema-trabajo {
+  --acento: #1f6fd1; --acento-oscuro: #1757a6; --acento-claro: #dcebff; --borde: #bcd9f3;
+  background-color: #0f3a73;
+  background-image:
+    radial-gradient(circle at 12% 16%, rgba(190, 221, 255, 0.55) 0, transparent 34%),
+    radial-gradient(circle at 88% 10%, rgba(150, 200, 255, 0.45) 0, transparent 30%),
+    radial-gradient(circle at 74% 72%, rgba(205, 228, 255, 0.50) 0, transparent 36%),
+    radial-gradient(circle at 48% 46%, rgba(40, 110, 205, 0.55) 0, transparent 42%);
+}
+body.tema-deudas {
+  --acento: #b7791f; --acento-oscuro: #8f5c12; --acento-claro: #fff1d6; --borde: #f0d9a8;
+  background-color: #4a3a0f;
+  background-image:
+    radial-gradient(circle at 12% 16%, rgba(255, 233, 178, 0.55) 0, transparent 34%),
+    radial-gradient(circle at 88% 10%, rgba(255, 214, 140, 0.45) 0, transparent 30%),
+    radial-gradient(circle at 74% 72%, rgba(255, 240, 200, 0.50) 0, transparent 36%),
+    radial-gradient(circle at 48% 46%, rgba(160, 110, 30, 0.55) 0, transparent 42%);
+}
+
+/* En Trabajo y Deudas el título de la tarjeta ya dice dónde estás: el título genérico «Notas» sobra */
+body.zona-aparte .encabezado h1 { display: none; }
+body.zona-aparte .encabezado { padding-top: 56px; padding-bottom: 0; }
+.trabajo-caja .tr-pestanas { position: relative; z-index: 2; }

@@ -1322,10 +1322,12 @@ const ETIQUETAS_NOTA = [
   "Trabajo",
   "Nota Importante", // zona «Notas» del menú (arriba)
   "Largo Plazo", // el botón chico «Pendientes»
+  "Trabajo Yeso", // Trabajo > botón «Yeso»
+  "Trabajo Programación", // Trabajo > botón «Programación»
 ];
 // Nombre que se ve en pantalla. La etiqueta guardada en la hoja sigue siendo «Actividades» (así no se pierden tus datos):
 // ahora es la «Tarea por Terminar» (todas las zonas la usan). «Largo Plazo» es la del botón chico «Pendientes».
-const NOMBRES_ETIQUETA = { Actividades: "Tarea por Terminar", "Largo Plazo": "Pendiente a Largo Plazo" };
+const NOMBRES_ETIQUETA = { Actividades: "Tarea por Terminar", "Largo Plazo": "Pendiente a Largo Plazo", "Trabajo Yeso": "Trabajo · Yeso", "Trabajo Programación": "Trabajo · Programación" };
 const nombreEtiqueta = (e) => NOMBRES_ETIQUETA[e] || e;
 const COLORES_NOTA = [
   { nombre: "Blanco", hex: "#ffffff" },
@@ -3379,6 +3381,23 @@ const ZONAS_ETIQUETA = [
     elegirEtiqueta: true, // al crear se elige entre Nota, Actividad o Trabajo
     cuadritos: true, // las tarjetas se ven como cuadritos (igual que en Ejercicio, Diario, etc.)
     pagina: true, // se ve como Deudas y Bazar: recuadros con «Añadir» y ventana para escribir (sin calendario)
+    sinMas: true, // el «+» está en la cabecera de Trabajo y crea en la pestaña que esté abierta
+  },
+  {
+    // Trabajo > botón «Yeso»: zona de notas común (etiqueta «Trabajo Yeso»)
+    seccion: "trabajo-yeso", en: "trabajo", etiqueta: "Trabajo Yeso", datos: "tus notas de yeso",
+    crear: "+ Crear nota", nuevo: "Nueva nota de yeso", editar: "Editar nota de yeso",
+    guardar: "Guardar nota", marcador: "Escribe una nota de yeso…",
+    vacio: "Aún no hay notas de yeso. ¡Crea la primera! ✨", borrar: "¿Eliminar esta nota?",
+    vista: true, cuadritos: true, pagina: true, sinMas: true,
+  },
+  {
+    // Trabajo > botón «Programación»: zona de notas común (etiqueta «Trabajo Programación»)
+    seccion: "trabajo-programacion", en: "trabajo", etiqueta: "Trabajo Programación", datos: "tus notas de programación",
+    crear: "+ Crear nota", nuevo: "Nueva nota de programación", editar: "Editar nota de programación",
+    guardar: "Guardar nota", marcador: "Escribe una nota de programación…",
+    vacio: "Aún no hay notas de programación. ¡Crea la primera! ✨", borrar: "¿Eliminar esta nota?",
+    vista: true, cuadritos: true, pagina: true, sinMas: true,
   },
   {
     // Botón nuevo «Tareas por Terminar»: junta las tareas (etiqueta «Actividades») de todas las zonas:
@@ -7769,6 +7788,30 @@ function bzMostrarTab(nombre) {
   navRegistrar();
 }
 bzPestanas.forEach((b) => b.addEventListener("click", () => { bzMostrarTab(b.dataset.bzTab); window.scrollTo({ top: 0 }); }));
+// Trabajo: botones tipo píldora «Trabajo | Yeso | Programación». Cada uno es su propia pantalla (las otras se ocultan).
+// El «+» de la cabecera crea una nota en la pestaña que esté abierta.
+var trTab = "trabajo";
+const trPestanas = Array.from(document.querySelectorAll("#tr-pestanas [data-tr-tab]"));
+const trPaginas = {
+  "trabajo": document.getElementById("tr-pag-trabajo"),
+  "trabajo-yeso": document.getElementById("tr-pag-trabajo-yeso"),
+  "trabajo-programacion": document.getElementById("tr-pag-trabajo-programacion"),
+};
+function trMostrarTab(nombre) {
+  if (!trPaginas[nombre]) nombre = "trabajo";
+  if (nombre !== trTab && !confirmarAbandonoEdicion()) return; // hay una nota a medias en la pestaña actual
+  trTab = nombre;
+  Object.keys(trPaginas).forEach((k) => { trPaginas[k].hidden = k !== trTab; });
+  trPestanas.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.trTab === trTab)));
+  if (typeof actualizarNotarios === "function") actualizarNotarios();
+}
+trPestanas.forEach((b) => b.addEventListener("click", () => trMostrarTab(b.dataset.trTab)));
+document.getElementById("trabajo-mas").addEventListener("click", () => {
+  if (!sesionVigente()) { abrirLateral(); return; }
+  const z = zonas.find((x) => x.cfg.seccion === trTab);
+  if (z) z.nuevoBtn.click();
+});
+
 // Bazar es una página: aquí solo se cierra la ventana
 function cerrarBazar() {
   cerrarFormBz();
@@ -16415,9 +16458,14 @@ function ntRecargarSiHaySesion() {
 (function montarNotariosEnZonas() {
   const zonaEt = (clave) => zonas.find((z) => z.cfg.seccion === clave);
   montarNotario("notas", document.getElementById("notas-contenido"), document.getElementById("notas-lista"));
-  ["actividades", "trabajo", "pedidos-yeso"].forEach((clave) => {
+  ["actividades", "pedidos-yeso"].forEach((clave) => {
     const z = zonaEt(clave);
     montarNotario(clave, z.contenido, z.lista);
+  });
+  // Trabajo, Yeso y Programación: el botón «+ Notario» y sus notarios quedan debajo de las notas (como en Bazar)
+  ["trabajo", "trabajo-yeso", "trabajo-programacion"].forEach((clave) => {
+    const z = zonaEt(clave);
+    montarNotario(clave, z.contenido, null);
   });
   // Notas (arriba): una barra con los notarios, hasta arriba de la zona (los de «Mis notas» y los que se hicieron en «Favoritas»)
   (function () {

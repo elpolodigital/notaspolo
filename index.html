@@ -17,9 +17,9 @@
   <link rel="preconnect" href="https://script.google.com" />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <title>Notas Polo</title>
-  <link rel="stylesheet" href="styles.css?v=122" />
+  <link rel="stylesheet" href="styles.css?v=124" />
   <link rel="stylesheet" href="tema-negro/tema-negro-tema-negro.css?v=2" />
-  <link rel="stylesheet" href="portada/portada-portada.css?v=3" />
+  <link rel="stylesheet" href="portada/portada-portada.css?v=5" />
   <link rel="stylesheet" href="dia-de-hoy/dia-de-hoy-dia-de-hoy.css?v=4" />
   <link rel="stylesheet" href="redes-sociales/redes-sociales-redes-sociales.css?v=8" />
 </head>
@@ -2059,9 +2059,9 @@
     </section>
 
     <!-- TRABAJO (página, como Deudas y Bazar: recuadros + «Añadir»; la zona la arma app.js con la hoja «Notas» y las notas de proyectos con esta etiqueta) -->
-    <section id="trabajo" class="seccion seccion-pagina" hidden>
+    <section id="trabajo" class="seccion seccion-pagina seccion-trabajo" hidden>
   <div id="panel-trabajo" class="panel-notas panel-pagina">
-    <div class="notas-caja ejercicio-caja deudas-caja" role="region" aria-labelledby="trabajo-titulo">
+    <div class="notas-caja ejercicio-caja bazar-caja trabajo-caja" role="region" aria-labelledby="trabajo-titulo">
       <div class="notas-decor" aria-hidden="true">
         <span class="decor decor-1">&#128188;</span>
         <span class="decor decor-2">&#10024;</span>
@@ -2070,14 +2070,24 @@
         <span class="decor decor-5">&#10024;</span>
       </div>
       <header class="notas-cabecera">
-        <h2 id="trabajo-titulo">Trabajo</h2>
+        <h2 id="trabajo-titulo">&#128188; Trabajo</h2>
         <div class="notas-cab-botones">
+          <button id="trabajo-mas" class="zona-mas-titulo" type="button"
+                  title="Crear una nota en esta pestaña" aria-label="Crear una nota en esta pestaña">+</button>
           <button id="trabajo-actualizar" class="notas-btn-icono" type="button"
                   title="Volver a leer de Google Sheets" aria-label="Actualizar Trabajo">&#8635;</button>
         </div>
       </header>
-      <div class="notas-cuerpo">
-        <div id="zona-trabajo" class="zona-etiqueta"></div>
+      <!-- Botones tipo píldora (separados de la zona de notas): cada uno abre su propia pantalla; los maneja app.js -->
+      <div id="tr-pestanas" class="em-zonas tr-pestanas" role="tablist" aria-label="Zonas de Trabajo">
+        <button type="button" class="em-zona-btn" role="tab" data-tr-tab="trabajo" aria-selected="true">&#128188; Trabajo</button>
+        <button type="button" class="em-zona-btn" role="tab" data-tr-tab="trabajo-yeso" aria-selected="false">&#129521; Yeso</button>
+        <button type="button" class="em-zona-btn" role="tab" data-tr-tab="trabajo-programacion" aria-selected="false">&#128187; Programación</button>
+      </div>
+      <div class="notas-cuerpo tr-cuerpo">
+        <div id="tr-pag-trabajo" class="tr-pag"><div id="zona-trabajo" class="zona-etiqueta"></div></div>
+        <div id="tr-pag-trabajo-yeso" class="tr-pag" hidden><div id="zona-trabajo-yeso" class="zona-etiqueta"></div></div>
+        <div id="tr-pag-trabajo-programacion" class="tr-pag" hidden><div id="zona-trabajo-programacion" class="zona-etiqueta"></div></div>
       </div>
     </div>
   </div>
@@ -2139,9 +2149,9 @@
   </main>
 
   <script src="config.js?v=69"></script>
-  <script src="app.js?v=133"></script>
+  <script src="app.js?v=135"></script>
   <script src="audio-vigia.js?v=1"></script>
-  <script src="portada/portada-portada.js?v=3"></script>
+  <script src="portada/portada-portada.js?v=4"></script>
   <script src="dia-de-hoy/dia-de-hoy-dia-de-hoy.js?v=2"></script>
   <script src="redes-sociales/redes-sociales-redes-sociales.js?v=8"></script>
   <script src="empresas/empresas-empresas.js?v=2"></script>

@@ -12,10 +12,15 @@
 
   function zonaAbierta() { return window.navSec || ""; }
 
+  // Trabajo y Deudas son mundos aparte de «Personal»: no muestran su menú (Notas, Tareas, Calendario…) y cada una tiene su propio color
   function sincronizar() {
     var s = zonaAbierta();
     if (s) body.classList.remove("en-portada");
     body.classList.toggle("en-modulo", MODULOS.indexOf(s) >= 0);
+    var aparte = !!s && !enPersonal && (s === "trabajo" || s === "seccion-deudas");
+    body.classList.toggle("zona-aparte", aparte);
+    body.classList.toggle("tema-trabajo", aparte && s === "trabajo");
+    body.classList.toggle("tema-deudas", aparte && s === "seccion-deudas");
   }
 
   // Si la app ya abrió una zona sola (por ejemplo desde un aviso de tareas), no se muestra la portada
@@ -32,7 +37,7 @@
 
   function mostrarPortada() {
     enPersonal = false;
-    body.classList.remove("en-modulo");
+    body.classList.remove("en-modulo", "zona-aparte", "tema-trabajo", "tema-deudas");
     body.classList.add("en-portada");
     window.scrollTo(0, 0);
   }
