@@ -365,6 +365,8 @@ async function cargarTareasDiarias() {
 async function agregarTareaDiaria() {
   const texto = tdNuevo.value.trim().slice(0, 300);
   if (!texto) { setEstado(tdEstado, "Escribe la tarea primero", "error"); return; }
+  // Si no es «obligatoria diaria», es un pendiente: se guarda como nota con la etiqueta «Actividades» y sale en la barra de Pendientes
+  if (!document.getElementById("td-chk-diaria").checked) { await agregarPendienteDesdeTareas(texto); return; }
   const conHora = !!document.getElementById("td-chk-hora").checked;
   const conAlarma = conHora && !!document.getElementById("td-chk-alarma").checked;
   const hora = conHora ? (tdHoraNueva.value || "") : "";
@@ -380,6 +382,32 @@ async function agregarTareaDiaria() {
     tdCerrarNueva();
     setEstado(tdEstado, "Tarea agregada ✓", "ok");
     dibujarTareasDiarias();
+  } catch (e) {
+    setEstado(tdEstado, "Error: " + e.message, "error");
+  }
+  tdAgregar.disabled = false;
+}
+
+// Pendiente (tarea que no es obligatoria diaria): misma hoja «Notas», etiqueta «Actividades» (la zona que antes se llamaba «Tareas por Terminar»)
+async function agregarPendienteDesdeTareas(texto) {
+  const nota = {
+    id: String(Date.now()),
+    nombre: texto.slice(0, 80),
+    fecha: selloFechaHora(),
+    etiqueta: "Actividades",
+    texto,
+    color: "Blanco",
+    identificador: "",
+    destino: "drive",
+    favorito: false,
+  };
+  tdAgregar.disabled = true;
+  setEstado(tdEstado, "Guardando…");
+  try {
+    await llamarNotas("nota_agregar", nota);
+    if (notasCargadas) { notas.push(nota); dibujarNotas(); }
+    tdCerrarNueva();
+    setEstado(tdEstado, "Pendiente agregado ✓ (se ve en la barra de Pendientes del inicio)", "ok");
   } catch (e) {
     setEstado(tdEstado, "Error: " + e.message, "error");
   }
@@ -897,16 +925,20 @@ setInterval(() => { if (sesionVigente() && !tdCargando && !tdSonando) cargarTare
 const tdFormNueva = document.getElementById("td-nueva");
 const tdChkHora = document.getElementById("td-chk-hora");
 const tdChkAlarma = document.getElementById("td-chk-alarma");
+const tdChkDiaria = document.getElementById("td-chk-diaria");
 function tdAplicarOpciones() {
   if (tdChkAlarma.checked && !tdChkHora.checked) tdChkHora.checked = true; // la notificación necesita horario
-  tdHoraNueva.hidden = !tdChkHora.checked;
-  tdAlarmaNueva.hidden = !(tdChkHora.checked && tdChkAlarma.checked);
+  const diaria = tdChkDiaria.checked; // horario y notificación solo son para las obligatorias diarias
+  tdChkHora.closest(".td-opciones").hidden = !diaria;
+  tdHoraNueva.hidden = !diaria || !tdChkHora.checked;
+  tdAlarmaNueva.hidden = !diaria || !(tdChkHora.checked && tdChkAlarma.checked);
 }
 function tdCerrarNueva() {
   tdNuevo.value = "";
   tdHoraNueva.value = "";
   tdChkHora.checked = false;
   tdChkAlarma.checked = false;
+  tdChkDiaria.checked = true;
   tdAplicarOpciones();
   tdFormNueva.hidden = true;
   document.getElementById("td-abrir-nueva").hidden = false;
@@ -922,6 +954,16 @@ tdChkHora.addEventListener("change", () => {
   tdAplicarOpciones();
 });
 tdChkAlarma.addEventListener("change", tdAplicarOpciones);
+tdChkDiaria.addEventListener("change", tdAplicarOpciones);
+// «Crear nota»: abre la zona de Notas con su formulario de nueva nota
+document.getElementById("td-crear-nota").addEventListener("click", () => {
+  if (!sesionVigente()) { abrirLateral(); return; }
+  mostrarSeccion("seccion-notas-imp");
+  const zn = zonas.find((x) => x.cfg.seccion === "notas-imp");
+  if (zn) zn.nuevoBtn.click();
+});
+// «Ver pendientes»: la lista de pendientes (con su botón de finalizar)
+document.getElementById("td-ver-pend").addEventListener("click", () => mostrarSeccion("seccion-tareas-pend"));
 // Engrane de arriba a la derecha: avisos en este dispositivo y pantalla encendida
 const tdBtnConfig = document.getElementById("td-config");
 const tdPanelConfig = document.getElementById("td-config-panel");

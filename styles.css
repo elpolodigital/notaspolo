@@ -3486,7 +3486,7 @@ body.en-seccion .menu { display: none; }
 .menu-tres {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* Notas · Tareas */
   gap: var(--gap);
 }
 .menu-tres .btn-menu.btn-menu-hoy {
@@ -3847,7 +3847,7 @@ body.en-seccion .menu { display: none; }
 
 
 /* ---------- Inicio: Tareas por Terminar debajo de «Notas Polo», en fila de izquierda a derecha ---------- */
-.inicio-tareas { max-width: 788px; margin: -6px auto 16px; text-align: left; }
+.inicio-tareas { width: 75%; max-width: 591px; margin: -6px auto 16px; text-align: left; } /* 75% del ancho de los botones Notas y Tareas */
 .inicio-tareas[hidden] { display: none; }
 body.en-seccion .inicio-tareas { display: none; } /* solo se ve en el menú principal */
 .inicio-tareas-titulo { margin: 0 0 6px 4px; font-size: 0.85rem; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(40, 10, 80, 0.45); }
@@ -4228,3 +4228,27 @@ body.pantalla-extra .pt-marcos { display: none !important; }
 /* Deudas: botón para ordenar por fecha de creación */
 .de-orden-barra { display: flex; justify-content: flex-end; margin: 0 0 10px; }
 .de-orden-barra .notas-btn { padding: 8px 14px; font-size: 0.85rem; }
+
+
+/* ---------- Formulario de notas simplificado (2026-12-15) ---------- */
+/* Campos que siguen en el formulario porque el código los lee, pero que no se ven (fecha y hora, identificador, favorita) */
+.zona-ocultos { display: none !important; }
+/* El identificador de las notas ya no se muestra (se puede volver a activar quitando esta línea) */
+.tarjeta-ident { display: none !important; }
+/* Botón rosa «Colores»: al tocarlo se despliegan todos los colores */
+.colores-boton {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 0; font: inherit; background: none; border: none; cursor: pointer;
+}
+.colores-boton-punto {
+  display: block; width: 44px; height: 44px; border-radius: 50%;
+  background: #f48fb1; border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(40, 10, 80, 0.3);
+}
+.colores-boton small { font-size: 0.7rem; font-weight: 600; color: inherit; }
+.colores-boton[aria-expanded="true"] .colores-boton-punto { box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.55); }
+.zona-form .notas-colores[hidden] { display: none; }
+
+/* Página Tareas: botones de arriba (crear nota / crear tarea / ver pendientes) */
+.td-modos { display: flex; flex-wrap: wrap; gap: 8px; }
+.td-opcion-diaria { display: block; margin: 6px 0; }

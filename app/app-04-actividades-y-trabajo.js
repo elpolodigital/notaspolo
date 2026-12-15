@@ -151,7 +151,7 @@ function crearZonaEtiqueta(cfg) {
       </div>
       <div class="notas-nueva zona-form" hidden>
         <h3 class="notas-form-titulo zona-form-titulo">${cfg.nuevo}</h3>
-        <label class="notas-campo zona-campo-tipo">
+        <label class="notas-campo zona-campo-tipo" hidden>
           <span>Tipo</span>
           <select class="zona-tipo">
             <option value="nota">📝 Nota</option>
@@ -172,9 +172,11 @@ function crearZonaEtiqueta(cfg) {
               : `<input class="zona-etiqueta-fija" type="text" value="${cfg.etiqueta}" readonly tabindex="-1" />`}
           </label>
           <div class="notas-campo notas-campo-color">
-            <span>Color</span>
-            <div class="notas-colores zona-colores" role="radiogroup" aria-label="Color"></div>
-            <button type="button" class="notas-enlace zona-mas-colores" aria-expanded="false">Más colores ▾</button>
+            <button type="button" class="zona-mas-colores colores-boton" aria-expanded="false" aria-label="Colores">
+              <span class="colores-boton-punto" aria-hidden="true"></span>
+              <small>Colores</small>
+            </button>
+            <div class="notas-colores zona-colores" role="radiogroup" aria-label="Color" hidden></div>
             <div class="notas-paleta zona-paleta" hidden>
               <div class="zona-paleta-familias"></div>
               <label class="notas-personal zona-personal">
@@ -184,7 +186,8 @@ function crearZonaEtiqueta(cfg) {
             </div>
           </div>
         </div>
-        <div class="notas-campos notas-campos-par">
+        <!-- Fecha y hora (se agrega sola al guardar) e identificador (retirado por ahora): siguen aquí, ocultos, porque el código los lee -->
+        <div class="notas-campos zona-ocultos" hidden>
           <label class="notas-campo">
             <span>Fecha y hora</span>
             <input class="zona-fecha" type="datetime-local" />
@@ -201,7 +204,7 @@ function crearZonaEtiqueta(cfg) {
             <option value="drive">Google Drive (archivo .txt en notaslargas)</option>
           </select>
         </label>
-        <label class="notas-fav-check">
+        <label class="notas-fav-check zona-ocultos" hidden>
           <input class="zona-favorita" type="checkbox" />
           <span>⭐ Marcar como favorita</span>
         </label>
@@ -356,8 +359,8 @@ function crearZonaEtiqueta(cfg) {
   z.masColores.addEventListener("click", () => {
     const abrir = z.paleta.hidden;
     z.paleta.hidden = !abrir;
+    z.colores.hidden = !abrir; // al abrir se ven los 8 pasteles y toda la paleta
     z.masColores.setAttribute("aria-expanded", abrir ? "true" : "false");
-    z.masColores.textContent = abrir ? "Menos colores ▴" : "Más colores ▾";
   });
   elegirColorZona("Blanco");
 
@@ -449,7 +452,7 @@ function crearZonaEtiqueta(cfg) {
     z.guardarBtn.textContent = cfg.guardar;
     z.form.hidden = !mostrar;
     z.nuevoBtn.hidden = mostrar;
-    z.campoTipo.hidden = false;
+    z.campoTipo.hidden = true; // el tipo ya no se pregunta: «+ Crear nota» crea notas y «+ Notario» abre su propia ventana
     z.tipo.value = "nota";
     z.fav.checked = !!cfg.favoritas;
     if (z.etiquetaSel) {
@@ -1078,7 +1081,7 @@ function dibujarTareasInicio() {
     items.forEach((it) => {
       const b = nvCrearChip(it.titulo, "", it.resumen, "", "inicio-tarea");
       if (it.proyecto) b.title += " — proyecto: " + it.proyecto;
-      b.setAttribute("aria-label", "Tarea por terminar: " + it.titulo + ". Abrir Tareas por Terminar");
+      b.setAttribute("aria-label", "Pendiente: " + it.titulo + ". Abrir Pendientes");
       b.addEventListener("click", () => mostrarSeccion("seccion-tareas-pend"));
       fila.appendChild(b);
     });
