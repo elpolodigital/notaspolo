@@ -100,6 +100,15 @@ const ZONAS_ETIQUETA = [
     vista: true, cuadritos: true, pagina: true, sinMas: true,
   },
   {
+    // Trabajo > botón «Pendientes»: los mismos pendientes (etiqueta «Actividades») de la página Tareas y de la barra del inicio.
+    // Es la misma etiqueta, así que lo que se crea, edita o finaliza aquí se ve en todos esos lugares.
+    seccion: "trabajo-pendientes", en: "trabajo", etiqueta: "Actividades", datos: "tus pendientes",
+    crear: "+ Crear pendiente", nuevo: "Nuevo pendiente", editar: "Editar pendiente",
+    guardar: "Guardar pendiente", marcador: "Escribe un pendiente…",
+    vacio: "No tienes pendientes. ¡Qué paz! ✨", borrar: "¿Eliminar este pendiente?",
+    cuadritos: true, pagina: true, finalizar: true, sinNotario: true, sinMas: true,
+  },
+  {
     // Botón nuevo «Tareas por Terminar»: junta las tareas (etiqueta «Actividades») de todas las zonas:
     // las creadas desde Diario y Calendario, las de las notas de proyectos y las que se crean aquí mismo.
     seccion: "tareas-pend", en: "seccion-tareas-pend", etiqueta: "Actividades", datos: "tus tareas por terminar",

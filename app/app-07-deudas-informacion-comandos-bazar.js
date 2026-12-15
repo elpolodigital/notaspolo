@@ -956,6 +956,7 @@ const trPaginas = {
   "trabajo": document.getElementById("tr-pag-trabajo"),
   "trabajo-yeso": document.getElementById("tr-pag-trabajo-yeso"),
   "trabajo-programacion": document.getElementById("tr-pag-trabajo-programacion"),
+  "trabajo-pendientes": document.getElementById("tr-pag-trabajo-pendientes"),
 };
 function trMostrarTab(nombre) {
   if (!trPaginas[nombre]) nombre = "trabajo";
